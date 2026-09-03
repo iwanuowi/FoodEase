@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.FoodEase.Premium"
+        parent="Theme.MaterialComponents.DayNight.NoActionBar">
+
+        <item name="android:fontFamily">sans</item>
+
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/fe_white</item>
+
+        <item name="colorPrimary">@color/fe_green_800</item>
+        <item name="colorPrimaryVariant">@color/fe_green_900</item>
+
+        <item name="colorSecondary">@color/fe_orange</item>
+        <item name="colorAccent">@color/fe_orange</item>
+
+        <item name="android:windowBackground">@color/fe_background</item>
+
+    </style>
+
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="fe_green_900">#123B2A</color>
+    <color name="fe_green_800">#21613E</color>
+    <color name="fe_green_700">#2F7D4A</color>
+
+    <color name="fe_green_100">#D8E8DB</color>
+    <color name="fe_green_050">#F0F7F1</color>
+
+    <color name="fe_orange">#FF8A3D</color>
+    <color name="fe_orange_dark">#E96F25</color>
+
+    <color name="fe_background">#F6F7F3</color>
+    <color name="fe_white">#FFFFFF</color>
+
+    <color name="fe_chip">#F0F3EF</color>
+
+    <color name="fe_text_primary">#18241D</color>
+    <color name="fe_text_secondary">#566259</color>
+    <color name="fe_text_muted">#87918A</color>
+
+</resources>

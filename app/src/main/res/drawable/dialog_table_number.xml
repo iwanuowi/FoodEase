@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+
+    android:orientation="vertical"
+
+    android:padding="24dp"
+
+    android:background="@drawable/bg_table_dialog">
+
+    <!-- Title -->
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+
+        android:text="Welcome to FoodEase"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="#222222"
+
+        android:gravity="center"
+
+        android:layout_marginBottom="8dp" />
+
+    <!-- Description -->
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+
+        android:text="Please enter your table number before ordering."
+        android:textSize="14sp"
+        android:textColor="#777777"
+
+        android:gravity="center"
+
+        android:layout_marginBottom="20dp" />
+
+    <!-- Table Number -->
+
+    <EditText
+        android:id="@+id/etTableNumber"
+
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+
+        android:hint="Table number"
+        android:inputType="number"
+
+        android:textSize="16sp"
+
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+
+        android:background="@drawable/bg_table_input"
+
+        android:layout_marginBottom="16dp" />
+
+    <!-- Continue -->
+
+    <Button
+        android:id="@+id/btnContinue"
+
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+
+        android:text="Continue"
+        android:textSize="16sp"
+        android:textStyle="bold"
+
+        android:textColor="@android:color/white"
+
+        android:backgroundTint="#FF6B35" />
+
+</LinearLayout>
