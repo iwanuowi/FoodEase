@@ -2509,7 +2509,7 @@ class MainActivity : AppCompatActivity() {
             findViewById<MaterialButton>(R.id.chipChicken),
             findViewById<MaterialButton>(R.id.chipRice),
             findViewById<MaterialButton>(R.id.chipDrinks)
-        )sdsd
+        )
 
         chips.forEachIndexed { index, chip ->
 
