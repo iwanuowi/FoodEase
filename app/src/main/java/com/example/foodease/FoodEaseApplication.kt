@@ -13,6 +13,9 @@ class FoodEaseApplication : Application() {
         // Existing token setup
         TokenManager.getToken(this)
 
+        // Restore the saved cart
+        CartManager.init(this)
+
         // Initialize MapLibre before MapView is created
         MapLibre.getInstance(
             this,

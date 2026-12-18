@@ -28,4 +28,17 @@ object TokenManager {
             .remove(TOKEN_KEY)
             .apply()
     }
+
+    // Removes the token and the saved user info (same keys LoginActivity writes).
+    // commit() so the logout is on disk before we navigate away.
+    fun clearSession(context: Context) {
+        context
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .remove(TOKEN_KEY)
+            .remove("user_id")
+            .remove("username")
+            .remove("role")
+            .commit()
+    }
 }

@@ -1,6 +1,7 @@
 package com.example.foodease.api
 
 import android.content.Context
+import com.example.foodease.BuildConfig
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -8,45 +9,31 @@ import java.util.concurrent.TimeUnit
 
 object ApiClient {
 
-    // Android physical device
-//    const val BASE_URL = "http://10.102.206.219:8080/"
-//     const val BASE_URL = "http://192.168.0.131:8080/"
-    const val BASE_URL = "http://127.0.0.1:8080/"
+    // Backend address comes from API_BASE_URL in local.properties
+    // (default in local.defaults.properties). No code change needed
+    // to switch between emulator, phone and server.
+    val BASE_URL: String = BuildConfig.API_BASE_URL
 
-    // OSRM routing server
-    private const val ROUTING_BASE_URL =
-        "https://router.project-osrm.org/"
 
-    // =========================================================
-    // FOOD EASE API
-    // =========================================================
+
+
+    // Built once and reused: creating OkHttp/Retrofit per request
+    // wastes memory and throws away the connection pool.
+    @Volatile
+    private var api: ApiService? = null
 
     private fun createApi(context: Context): ApiService {
 
         val client = OkHttpClient.Builder()
 
-            // Authentication
+            // Authentication + session-expiry handling
             .addInterceptor(
                 AuthInterceptor(context.applicationContext)
             )
 
-            // Connection timeout
-            .connectTimeout(
-                30,
-                TimeUnit.SECONDS
-            )
-
-            // Read timeout
-            .readTimeout(
-                60,
-                TimeUnit.SECONDS
-            )
-
-            // Upload timeout
-            .writeTimeout(
-                60,
-                TimeUnit.SECONDS
-            )
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(60, TimeUnit.SECONDS)
 
             .build()
 
@@ -61,26 +48,10 @@ object ApiClient {
     }
 
     fun getApi(context: Context): ApiService {
-        return createApi(context)
+        return api ?: synchronized(this) {
+            api ?: createApi(context).also { api = it }
+        }
     }
 
-
-    // =========================================================
-    // ROUTING API
-    // =========================================================
-
-    private fun createRoutingApi(): RoutingApiService {
-
-        return Retrofit.Builder()
-            .baseUrl(ROUTING_BASE_URL)
-            .addConverterFactory(
-                GsonConverterFactory.create()
-            )
-            .build()
-            .create(RoutingApiService::class.java)
-    }
-
-    fun getRoutingApi(): RoutingApiService {
-        return createRoutingApi()
-    }
+    // Routing (OSRM) lives in RoutingApiClient.
 }

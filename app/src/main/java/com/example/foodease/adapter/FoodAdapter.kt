@@ -1,5 +1,6 @@
 package com.example.foodease
 
+import android.content.Context
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -8,6 +9,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.example.foodease.api.ApiClient
@@ -151,18 +153,38 @@ class FoodAdapter(
 
             holder.btnAddToCart.setOnClickListener {
 
-                CartManager.addToCart(
+                val context = holder.itemView.context
+
+                val result = CartManager.addToCart(
                     food,
                     restaurantId
                 )
 
-                onCartChanged()
+                when (result) {
 
-                Toast.makeText(
-                    holder.itemView.context,
-                    "${food.name} added to cart",
-                    Toast.LENGTH_SHORT
-                ).show()
+                    AddToCartResult.ADDED -> {
+                        onCartChanged()
+                        showAddedToast(context, food)
+                    }
+
+                    // Cart belongs to another restaurant: ask first
+                    // instead of silently mixing orders.
+                    AddToCartResult.DIFFERENT_RESTAURANT -> {
+                        AlertDialog.Builder(context)
+                            .setTitle("Start a new cart?")
+                            .setMessage(
+                                "Your cart has items from another restaurant. " +
+                                        "Clear it and add ${food.name} instead?"
+                            )
+                            .setNegativeButton("Cancel", null)
+                            .setPositiveButton("Start new cart") { _, _ ->
+                                CartManager.startNewCartWith(food, restaurantId)
+                                onCartChanged()
+                                showAddedToast(context, food)
+                            }
+                            .show()
+                    }
+                }
             }
 
         } else {
@@ -216,6 +238,14 @@ class FoodAdapter(
 
     override fun getItemCount(): Int =
         foods.size
+
+    private fun showAddedToast(context: Context, food: Food) {
+        Toast.makeText(
+            context,
+            "${food.name} added to cart",
+            Toast.LENGTH_SHORT
+        ).show()
+    }
 
     // ========================================
     // CATEGORY FORMATTER

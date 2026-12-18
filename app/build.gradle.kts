@@ -34,6 +34,10 @@ android {
     kotlinOptions {
         jvmTarget = "11"
     }
+    buildFeatures {
+        // Needed for BuildConfig.API_BASE_URL (set in local.properties)
+        buildConfig = true
+    }
 }
 
 dependencies {
