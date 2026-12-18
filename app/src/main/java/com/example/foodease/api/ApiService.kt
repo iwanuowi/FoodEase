@@ -61,6 +61,12 @@ interface ApiService {
     ): Call<Void>
 
 
+    @DELETE("restaurants/{id}")
+    fun deleteRestaurant(
+        @Path("id") id: Int
+    ): Call<Void>
+
+
     // =========================
     // CUSTOMER ORDERS
     // =========================
@@ -121,7 +127,24 @@ interface ApiService {
         @Query("adminId") adminId: Int
     ): Call<RestaurantAdminResponse>
 
+    @GET("restaurants/{restaurantId}/tables")
+    fun getOccupiedTables(
+        @Path("restaurantId") restaurantId: Int
+    ): Call<List<Int>>
+
     @GET("users/admins")
     fun getAdmins(): Call<List<AdminResponse>>
+
+    @GET("orders/restaurant/{restaurantId}/unpaid-dine-in")
+    fun getUnpaidDineInOrders(
+        @Path("restaurantId") restaurantId: Int
+    ): Call<List<OrderResponse>>
+
+    @PUT("orders/{id}/payment")
+    fun markOrderAsPaid(
+        @Path("id") orderId: Int
+    ): Call<OrderResponse>
+
+
 
 }

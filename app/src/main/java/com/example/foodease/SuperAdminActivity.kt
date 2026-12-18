@@ -12,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.RecyclerView
 import com.example.foodease.api.AdminResponse
 import com.example.foodease.api.ApiClient
 import com.example.foodease.api.Image
@@ -25,13 +26,66 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import java.io.File
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.foodease.api.TokenManager
 
 class SuperAdminActivity : AppCompatActivity() {
 
     private var selectedImageUri: Uri? = null
+
+    private lateinit var adminRestaurantAdapter:
+            SuperAdminRestaurantAdapter
     private var restaurantImageView: ImageView? = null
 
     private var admins: List<AdminResponse> = emptyList()
+
+    private fun loadRestaurants() {
+
+        ApiClient.getApi(this)
+            .getRestaurants()
+            .enqueue(
+                object : Callback<List<Restaurant>> {
+
+                    override fun onResponse(
+                        call: Call<List<Restaurant>>,
+                        response: Response<List<Restaurant>>
+                    ) {
+
+                        if (response.isSuccessful) {
+
+                            val restaurants =
+                                response.body()
+                                    ?: emptyList()
+
+                            adminRestaurantAdapter
+                                .updateRestaurants(
+                                    restaurants
+                                )
+
+                        } else {
+
+                            Toast.makeText(
+                                this@SuperAdminActivity,
+                                "Failed to load restaurants: ${response.code()}",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+
+                    override fun onFailure(
+                        call: Call<List<Restaurant>>,
+                        t: Throwable
+                    ) {
+
+                        Toast.makeText(
+                            this@SuperAdminActivity,
+                            "Failed to load restaurants: ${t.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            )
+    }
 
     private val imagePickerLauncher =
         registerForActivityResult(
@@ -58,6 +112,43 @@ class SuperAdminActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_super_admin)
 
+        // ========================================
+        // SUPER ADMIN PROFILE
+        // ========================================
+
+        val tvSuperAdmin =
+            findViewById<TextView>(R.id.tvSuperAdmin)
+
+        tvSuperAdmin.setOnClickListener {
+            showProfileDialog()
+        }
+
+        // ========================================
+        // RESTAURANT LIST
+        // ========================================
+
+        val rvAdminRestaurants =
+            findViewById<RecyclerView>(
+                R.id.rvAdminRestaurants
+            )
+
+        adminRestaurantAdapter =
+            SuperAdminRestaurantAdapter(emptyList()) { restaurant ->
+                deleteRestaurant(restaurant)
+            }
+
+        rvAdminRestaurants.layoutManager =
+            LinearLayoutManager(this)
+
+        rvAdminRestaurants.adapter =
+            adminRestaurantAdapter
+
+        loadRestaurants()
+
+        // ========================================
+        // WINDOW INSETS
+        // ========================================
+
         ViewCompat.setOnApplyWindowInsetsListener(
             findViewById(R.id.main)
         ) { v, insets ->
@@ -77,13 +168,108 @@ class SuperAdminActivity : AppCompatActivity() {
             insets
         }
 
+        // ========================================
+        // ADD RESTAURANT
+        // ========================================
+
         val btnAddRestaurant =
-            findViewById<Button>(R.id.btnAddRestaurant)
+            findViewById<Button>(
+                R.id.btnAddRestaurant
+            )
 
         btnAddRestaurant.setOnClickListener {
-
             showAddRestaurantDialog()
         }
+    }
+
+
+// ============================================
+// SUPER ADMIN PROFILE
+// ============================================
+
+    private fun showProfileDialog() {
+
+        val dialogView =
+            LayoutInflater.from(this)
+                .inflate(
+                    R.layout.dialog_super_admin_profile,
+                    null
+                )
+
+        val dialog =
+            AlertDialog.Builder(this)
+                .setView(dialogView)
+                .setCancelable(true)
+                .create()
+
+        val btnLogout =
+            dialogView.findViewById<Button>(
+                R.id.btnLogout
+            )
+
+        val btnClose =
+            dialogView.findViewById<Button>(
+                R.id.btnCloseProfile
+            )
+
+        // ========================================
+        // LOG OUT
+        // ========================================
+
+        btnLogout.setOnClickListener {
+
+            // Clear authentication token
+            TokenManager.clearToken(this)
+
+            // Clear saved user information
+            getSharedPreferences(
+                "FoodEasePrefs",
+                MODE_PRIVATE
+            )
+                .edit()
+                .clear()
+                .apply()
+
+            dialog.dismiss()
+
+            // Go back to MainActivity
+            val intent =
+                Intent(
+                    this,
+                    MainActivity::class.java
+                )
+
+            intent.flags =
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+            startActivity(intent)
+
+            finish()
+        }
+
+        // ========================================
+        // CLOSE PROFILE
+        // ========================================
+
+        btnClose.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        // ========================================
+        // SHOW DIALOG
+        // ========================================
+
+        dialog.show()
+
+        dialog.window?.setBackgroundDrawableResource(
+            android.R.color.transparent
+        )
+
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.88).toInt(),
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
     }
 
     private fun showAddRestaurantDialog() {
@@ -91,6 +277,7 @@ class SuperAdminActivity : AppCompatActivity() {
         // Reset selected image for a new restaurant
         selectedImageUri = null
         restaurantImageView = null
+        loadRestaurants()
 
         val dialogView = LayoutInflater.from(this)
             .inflate(
@@ -777,5 +964,56 @@ class SuperAdminActivity : AppCompatActivity() {
                     }
                 }
             )
+    }
+
+    private fun deleteRestaurant(restaurant: Restaurant) {
+
+        AlertDialog.Builder(this)
+            .setTitle("Delete Restaurant")
+            .setMessage("Are you sure you want to delete ${restaurant.name}?")
+            .setPositiveButton("Delete") { _, _ ->
+
+                ApiClient.getApi(this)
+                    .deleteRestaurant(restaurant.id!!)
+                    .enqueue(object : Callback<Void> {
+
+                        override fun onResponse(
+                            call: Call<Void>,
+                            response: Response<Void>
+                        ) {
+                            if (response.isSuccessful) {
+
+                                Toast.makeText(
+                                    this@SuperAdminActivity,
+                                    "Restaurant deleted",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+
+                                loadRestaurants()
+
+                            } else {
+
+                                Toast.makeText(
+                                    this@SuperAdminActivity,
+                                    "Failed to delete restaurant",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+
+                        override fun onFailure(
+                            call: Call<Void>,
+                            t: Throwable
+                        ) {
+                            Toast.makeText(
+                                this@SuperAdminActivity,
+                                "Error: ${t.message}",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    })
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 }

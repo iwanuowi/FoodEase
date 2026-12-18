@@ -12,7 +12,9 @@
         android:label="FoodEase"
         android:supportsRtl="true"
         android:theme="@style/Theme.FoodEase"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="true"
+        android:icon="@mipmap/foodeaselogo"
+        android:roundIcon="@mipmap/foodeaselogo_round">
         <activity
             android:name=".SuperAdminActivity"
             android:exported="false" />
@@ -20,11 +22,12 @@
             android:name=".SplashActivity"
             android:exported="true"
             android:theme="@style/Theme.FoodEase.Splash">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
 
         <meta-data

@@ -105,6 +105,11 @@ class MyOrdersActivity : AppCompatActivity() {
 
                         if (response.isSuccessful) {
 
+                            android.util.Log.d(
+                                "FoodEase",
+                                "My Orders response: ${response.body()}"
+                            )
+
                             val orders =
                                 response.body()
                                     ?: emptyList()

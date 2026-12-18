@@ -15,7 +15,9 @@ import com.example.foodease.api.Food
 
 class FoodAdapter(
     private var foods: List<Food>,
-    private var restaurantId: Int
+    private val restaurantId: Int,
+    private var orderingEnabled: Boolean = false,
+    private val onCartChanged: () -> Unit
 ) : RecyclerView.Adapter<FoodAdapter.FoodViewHolder>() {
 
     class FoodViewHolder(itemView: View) :
@@ -65,11 +67,6 @@ class FoodAdapter(
 
         val food = foods[position]
 
-        Log.d(
-            "FoodImage",
-            "BINDING FOOD: ${food.name}, image=${food.imageId}"
-        )
-
         holder.name.text = food.name
 
         holder.description.text =
@@ -85,24 +82,25 @@ class FoodAdapter(
         // FOOD IMAGE
         // ========================================
 
-        if (food.imageId != null) {
+        val imageId = food.imageId
 
-            val imageId = food.imageId
+        if (imageId != null) {
 
             val imageUrl =
                 "${ApiClient.BASE_URL}images/$imageId/data"
-//
-//            val imageUrl =
-//                "http://127.0.0.1:8080/images/$imageId/data"
 
             Log.d(
                 "FoodImage",
-                "Loading image for ${food.name}: $imageUrl"
+                "Loading: ${food.name} -> $imageId"
             )
 
             holder.ivFoodImage.load(imageUrl) {
 
-                crossfade(true)
+                // Coil caching
+                memoryCacheKey("food_image_$imageId")
+                diskCacheKey("food_image_$imageId")
+
+                crossfade(200)
 
                 placeholder(
                     R.drawable.ic_launcher_background
@@ -111,42 +109,32 @@ class FoodAdapter(
                 error(
                     R.drawable.ic_launcher_background
                 )
-
-                listener(
-                    onStart = {
-                        Log.d(
-                            "FoodImage",
-                            "Image loading started: $imageUrl"
-                        )
-                    },
-
-                    onSuccess = { _, _ ->
-                        Log.d(
-                            "FoodImage",
-                            "Image loaded successfully: $imageUrl"
-                        )
-                    },
-
-                    onError = { _, result ->
-                        Log.e(
-                            "FoodImage",
-                            "Image failed: $imageUrl",
-                            result.throwable
-                        )
-                    }
-                )
             }
 
         } else {
 
-            Log.d(
-                "FoodImage",
-                "No image for food: ${food.name}"
-            )
-
             holder.ivFoodImage.setImageResource(
                 R.drawable.ic_launcher_background
             )
+        }
+
+        // ========================================
+        // ORDERING MODE
+        // ========================================
+
+        if (orderingEnabled) {
+
+            holder.btnAddToCart.visibility =
+                View.VISIBLE
+
+        } else {
+
+            holder.btnAddToCart.visibility =
+                View.GONE
+
+            holder.btnAddToCart.setOnClickListener(null)
+
+            return
         }
 
         // ========================================
@@ -155,9 +143,11 @@ class FoodAdapter(
 
         if (food.available) {
 
-            holder.availability.text = "Available"
+            holder.availability.text =
+                "Available"
 
-            holder.btnAddToCart.isEnabled = true
+            holder.btnAddToCart.isEnabled =
+                true
 
             holder.btnAddToCart.setOnClickListener {
 
@@ -165,6 +155,8 @@ class FoodAdapter(
                     food,
                     restaurantId
                 )
+
+                onCartChanged()
 
                 Toast.makeText(
                     holder.itemView.context,
@@ -178,22 +170,56 @@ class FoodAdapter(
             holder.availability.text =
                 "Currently unavailable"
 
-            holder.btnAddToCart.isEnabled = false
+            holder.btnAddToCart.isEnabled =
+                false
 
             holder.btnAddToCart.setOnClickListener(null)
         }
     }
 
-    override fun getItemCount(): Int {
-        return foods.size
+    // ========================================
+    // CHANGE ORDERING MODE
+    // ========================================
+
+    fun setOrderingEnabled(
+        enabled: Boolean
+    ) {
+
+        if (orderingEnabled == enabled) {
+            return
+        }
+
+        orderingEnabled = enabled
+
+        notifyItemRangeChanged(
+            0,
+            foods.size
+        )
     }
 
-    fun updateFoods(newFoods: List<Food>) {
+    // ========================================
+    // UPDATE FOOD LIST
+    // ========================================
+
+    fun updateFoods(
+        newFoods: List<Food>
+    ) {
+
+        if (foods == newFoods) {
+            return
+        }
 
         foods = newFoods
 
         notifyDataSetChanged()
     }
+
+    override fun getItemCount(): Int =
+        foods.size
+
+    // ========================================
+    // CATEGORY FORMATTER
+    // ========================================
 
     private fun formatCategory(
         category: String?

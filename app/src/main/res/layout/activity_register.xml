@@ -53,6 +53,22 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent" />
 
+            <!-- FoodEase Brand -->
+
+            <TextView
+                android:id="@+id/tvFoodCenter2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="FoodEase"
+                android:textColor="#245C36"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:elevation="4dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
             <!-- Burger -->
 
             <TextView
@@ -61,8 +77,8 @@
                 android:layout_height="wrap_content"
                 android:text="🍔"
                 android:textSize="42sp"
-                android:translationX="-75dp"
-                android:translationY="-8dp"
+                android:translationX="-100dp"
+                android:translationY="-40dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -76,8 +92,8 @@
                 android:layout_height="wrap_content"
                 android:text="🍜"
                 android:textSize="38sp"
-                android:translationX="78dp"
-                android:translationY="-20dp"
+                android:translationX="100dp"
+                android:translationY="-40dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -113,36 +129,23 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
-            <!-- Center -->
-
-            <TextView
-                android:id="@+id/tvFoodCenter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="🍽️"
-                android:textSize="48sp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.cardview.widget.CardView>
 
 
     <!-- ========================= -->
-    <!-- FOOD EASE BRANDING -->
+    <!-- REGISTER INTRO -->
     <!-- ========================= -->
 
     <TextView
-        android:id="@+id/tvFoodEaseLogo"
+        android:id="@+id/tvRegisterTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:text="FoodEase"
-        android:textColor="#245C36"
-        android:textSize="28sp"
+        android:layout_marginTop="18dp"
+        android:text="Create Account"
+        android:textColor="#222222"
+        android:textSize="26sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -158,7 +161,7 @@
         android:textSize="14sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvFoodEaseLogo" />
+        app:layout_constraintTop_toBottomOf="@id/tvRegisterTitle" />
 
 
     <!-- ========================= -->
@@ -184,31 +187,6 @@
             android:layout_height="wrap_content"
             android:padding="24dp">
 
-            <!-- Title -->
-
-            <TextView
-                android:id="@+id/tvRegisterTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Create Account"
-                android:textColor="#222222"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <TextView
-                android:id="@+id/tvRegisterCardSubtitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Join us and discover great food"
-                android:textColor="#777777"
-                android:textSize="13sp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tvRegisterTitle" />
-
-
             <!-- USERNAME -->
 
             <com.google.android.material.textfield.TextInputLayout
@@ -216,7 +194,6 @@
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
                 android:hint="Username"
                 app:boxCornerRadiusBottomEnd="14dp"
                 app:boxCornerRadiusBottomStart="14dp"
@@ -225,7 +202,7 @@
                 app:boxStrokeColor="#4CAF50"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tvRegisterCardSubtitle">
+                app:layout_constraintTop_toTopOf="parent">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etUsername"

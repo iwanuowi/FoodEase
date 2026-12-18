@@ -61,6 +61,7 @@ data class ImageResponse(
 
 data class OrderRequest(
     val restaurantId: Int,
+    val orderType: String,
     val tableNumber: Int,
     val paymentMethod: String,
     val items: List<OrderItemRequest>
@@ -74,10 +75,12 @@ data class OrderItemRequest(
 data class OrderResponse(
     val id: Int,
     val restaurant: RestaurantResponse?,
+    val orderType: String?,
     val tableNumber: Int,
     val status: String,
     val totalPrice: Double,
     val paymentMethod: String?,
+    val paymentStatus: String?,
     val createdAt: String?,
     val orderItems: List<OrderItemResponse>?
 )

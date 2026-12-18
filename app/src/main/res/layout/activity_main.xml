@@ -1,540 +1,819 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/fe_background">
+    android:background="#F4F8F3">
 
+    <!-- ========================================================= -->
     <!-- MAP -->
+    <!-- ========================================================= -->
+
     <org.maplibre.android.maps.MapView
         android:id="@+id/mapView"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Top map fade -->
+
+    <!-- ========================================================= -->
+    <!-- TOP SOFT GREEN MAP OVERLAY -->
+    <!-- ========================================================= -->
+
     <View
         android:layout_width="match_parent"
-        android:layout_height="180dp"
-        android:background="@drawable/fe_map_top_scrim"
-        android:clickable="false" />
+        android:layout_height="235dp"
+        android:background="@drawable/bg_top_map_gradient"
+        android:clickable="false"
+        android:focusable="false" />
 
+
+    <!-- ========================================================= -->
     <!-- USER LOCATION -->
-    <View
+    <!-- ========================================================= -->
+
+    <FrameLayout
         android:id="@+id/userLocationPulse"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
-        android:background="@drawable/fe_user_location_ring"
-        android:visibility="gone" />
+        android:layout_width="70dp"
+        android:layout_height="70dp"
+        android:visibility="gone">
 
-    <View
-        android:id="@+id/userLocationRing"
-        android:layout_width="18dp"
-        android:layout_height="18dp"
-        android:background="@drawable/fe_user_location_dot"
-        android:visibility="gone" />
+        <View
+            android:id="@+id/userLocationRing"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_user_location_ring" />
 
-    <!-- TOP NAVBAR -->
-    <com.google.android.material.card.MaterialCardView
+        <View
+            android:id="@+id/userLocationDot"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_user_location_dot" />
+
+    </FrameLayout>
+
+
+    <!-- ========================================================= -->
+    <!-- FOOD EASE NAVIGATION -->
+    <!-- ========================================================= -->
+
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/navbar"
         android:layout_width="match_parent"
-        android:layout_height="70dp"
+        android:layout_height="68dp"
         android:layout_marginStart="14dp"
         android:layout_marginTop="14dp"
         android:layout_marginEnd="14dp"
-        app:cardBackgroundColor="@color/fe_white"
-        app:cardCornerRadius="24dp"
+        android:background="@drawable/bg_navbar"
+        android:elevation="18dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
+
+        <!-- ===================================================== -->
+        <!-- LOGO / BRAND -->
+        <!-- ===================================================== -->
+
+        <!-- ===================================================== -->
+        <!-- LOGO / BRAND -->
+        <!-- ===================================================== -->
+
+        <LinearLayout
+            android:id="@+id/foodEaseBrand"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="5dp"
+            android:paddingEnd="8dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent">
+
+            <TextView
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:gravity="center"
+                android:text="🍴"
+                android:textSize="19sp"
+                android:background="@drawable/bg_logo_icon" />
+
+            <TextView
+                android:id="@+id/tvFoodEaseLeft"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="9dp"
+                android:text="FoodEase"
+                android:textColor="#174C2D"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:fontFamily="sans" />
+
+        </LinearLayout>
+
+
+        <!-- ===================================================== -->
+        <!-- LOGGED IN PROFILE -->
+        <!-- ===================================================== -->
+
+        <LinearLayout
+            android:id="@+id/userProfile"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_profile_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="5dp"
+            android:paddingEnd="10dp"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent">
+
+            <TextView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:gravity="center"
+                android:text="👤"
+                android:textSize="14sp"
+                android:background="@drawable/bg_avatar" />
+
+            <TextView
+                android:id="@+id/tvUsername"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:maxWidth="88dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#245C36"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+
+        <!-- ===================================================== -->
+        <!-- CENTER BRAND -->
+        <!-- ===================================================== -->
+
+        <TextView
+            android:id="@+id/tvFoodEaseCenter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="FoodEase"
+            android:textColor="#174C2D"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+
+        <!-- ===================================================== -->
+        <!-- LOGIN -->
+        <!-- ===================================================== -->
+
+        <TextView
+            android:id="@+id/tvLogin"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:minWidth="58dp"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="Log in"
+            android:textColor="#245C36"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:layout_constraintEnd_toStartOf="@id/btnSignup"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+
+        <!-- ===================================================== -->
+        <!-- SIGN UP -->
+        <!-- ===================================================== -->
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSignup"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:minWidth="82dp"
+            android:text="Sign up"
+            android:textAllCaps="false"
+            android:textColor="@android:color/white"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:backgroundTint="#1F633A"
+            app:cornerRadius="21dp"
+            app:elevation="0dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+
+        <!-- ===================================================== -->
+        <!-- MY ORDERS -->
+        <!-- ===================================================== -->
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnMyOrders"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="94dp"
+            android:layout_marginEnd="5dp"
+            android:text="My Orders"
+            android:textAllCaps="false"
+            android:textColor="#245C36"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:visibility="gone"
+            android:backgroundTint="#EAF4E9"
+            app:cornerRadius="20dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="#CFE1CC"
+            app:elevation="0dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+    <!-- ========================================================= -->
+    <!-- LOCATION CHIP -->
+    <!-- ========================================================= -->
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/locationBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_marginStart="18dp"
+        android:layout_marginTop="100dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
+        android:elevation="11dp"
+        app:cardBackgroundColor="#FFFFFF"
+        app:cardCornerRadius="20dp"
         app:cardElevation="8dp"
-        app:strokeColor="@color/fe_green_100"
-        app:strokeWidth="1dp">
+        app:strokeWidth="1dp"
+        app:strokeColor="#E0EBDD">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="14dp">
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:gravity="center"
+                android:text="📍"
+                android:textSize="13sp"
+                android:background="@drawable/bg_location_icon" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:text="Restaurants near you"
+                android:textColor="#245C36"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+
+    <!-- ========================================================= -->
+    <!-- WALKING NAVIGATION -->
+    <!-- ========================================================= -->
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/navigationPanel"
+        android:layout_width="match_parent"
+        android:layout_height="88dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="12dp"
+        android:elevation="25dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="#FFFFFF"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="16dp"
+        app:strokeWidth="1dp"
+        app:strokeColor="#DCEBDD">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="14dp"
-            android:paddingEnd="10dp">
-
-            <!-- LOGO -->
-            <LinearLayout
-                android:id="@+id/tvFoodEaseLeft"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:background="@drawable/fe_logo_tile"
-                    android:gravity="center"
-                    android:text="🍴"
-                    android:textSize="21sp" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="9dp"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tvFoodEaseCenter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="FoodEase"
-                        android:textColor="@color/fe_green_900"
-                        android:textSize="19sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Good food. Made easy."
-                        android:textColor="@color/fe_text_muted"
-                        android:textSize="10sp" />
-
-                </LinearLayout>
-            </LinearLayout>
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <!-- USER -->
-            <TextView
-                android:id="@+id/tvUsername"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:textColor="@color/fe_text_primary"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/tvLogin"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:padding="10dp"
-                android:text="Login"
-                android:textColor="@color/fe_green_800"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSignup"
-                android:layout_width="wrap_content"
-                android:layout_height="42dp"
-                android:minWidth="0dp"
-                android:text="Sign up"
-                android:textAllCaps="false"
-                android:textColor="@android:color/white"
-                android:textSize="12sp"
-                app:backgroundTint="@color/fe_green_800"
-                app:cornerRadius="21dp"
-                />
-
-            <ImageView
-                android:id="@+id/userProfile"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:layout_marginStart="7dp"
-                android:background="@drawable/fe_avatar"
-                android:contentDescription="Profile"
-                android:padding="9dp"
-                android:src="@android:drawable/ic_menu_myplaces"
-                android:visibility="gone" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnMyOrders"
-                android:layout_width="wrap_content"
-                android:layout_height="42dp"
-                android:layout_marginStart="7dp"
-                android:minWidth="0dp"
-                android:text="Orders"
-                android:textAllCaps="false"
-                android:textColor="@color/fe_green_800"
-                android:textSize="12sp"
-                android:visibility="gone"
-                app:backgroundTint="@color/fe_green_050"
-                app:cornerRadius="21dp"
-
-                />
-
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <!-- HERO SEARCH -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/searchCard"
-        android:layout_width="match_parent"
-        android:layout_height="66dp"
-        android:layout_marginStart="18dp"
-        android:layout_marginTop="96dp"
-        android:layout_marginEnd="18dp"
-        android:clickable="true"
-        android:focusable="true"
-        app:cardBackgroundColor="@color/fe_white"
-        app:cardCornerRadius="22dp"
-        app:cardElevation="10dp"
-        app:strokeColor="@color/fe_green_100"
-        app:strokeWidth="1dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:paddingStart="17dp"
+            android:paddingStart="8dp"
             android:paddingEnd="8dp">
 
-            <ImageView
-                android:layout_width="27dp"
-                android:layout_height="27dp"
-                android:background="@drawable/fe_search_icon"
-                android:padding="6dp"
-                android:src="@android:drawable/ic_menu_search"
-                app:tint="@color/fe_green_800" />
+            <!-- Back -->
+
+            <TextView
+                android:id="@+id/btnNavigationBack"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:gravity="center"
+                android:text="‹"
+                android:textColor="#1F633A"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_filter_icon"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground" />
+
+            <!-- Walking icon -->
+
+            <TextView
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="8dp"
+                android:gravity="center"
+                android:text="🚶"
+                android:textSize="19sp"
+                android:background="@drawable/bg_walk_icon" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="9dp"
                 android:layout_weight="1"
-                android:layout_marginStart="12dp"
                 android:orientation="vertical">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="What are you craving?"
-                    android:textColor="@color/fe_text_primary"
+                    android:text="WALKING TO"
+                    android:textColor="#7B9181"
+                    android:textSize="8sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.12" />
+
+                <TextView
+                    android:id="@+id/tvNavigationRestaurant"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Restaurant Name"
+                    android:textColor="#173F27"
                     android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvNavigationInfo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Calculating route..."
+                    android:textColor="#758178"
+                    android:textSize="10sp" />
+
+            </LinearLayout>
+
+            <!-- Cancel -->
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelNavigation"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:minWidth="0dp"
+                android:text="End"
+                android:textAllCaps="false"
+                android:textColor="#B82F2F"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:paddingStart="15dp"
+                android:paddingEnd="15dp"
+                android:backgroundTint="#FFF2F0"
+                app:cornerRadius="20dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="#F4D6D2"
+                app:elevation="0dp" />
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+
+    <!-- ========================================================= -->
+    <!-- RESTAURANT DISCOVERY BOTTOM SHEET -->
+    <!-- ========================================================= -->
+
+    <LinearLayout
+        android:id="@+id/restaurantBottomSheet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/bg_bottom_sheet"
+        android:elevation="24dp"
+        android:paddingTop="7dp"
+        android:paddingBottom="6dp"
+        app:behavior_hideable="false"
+        app:behavior_peekHeight="290dp"
+        app:behavior_fitToContents="true"
+        app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
+
+        <!-- Drag handle -->
+
+        <View
+            android:layout_width="42dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_drag_handle" />
+
+
+        <!-- ===================================================== -->
+        <!-- DISCOVERY HEADER -->
+        <!-- ===================================================== -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="8dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Discover nearby"
+                    android:textColor="#173F27"
+                    android:textSize="19sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Find restaurants, dishes and drinks nearby"
-                    android:textColor="@color/fe_text_muted"
+                    android:text="Good food, just around the corner"
+                    android:textColor="#7B887F"
                     android:textSize="11sp" />
 
             </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnFilter"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:minWidth="0dp"
-                android:contentDescription="Filters"
-                android:text=""
-                app:backgroundTint="@color/fe_green_050"
-                app:cornerRadius="17dp"
-                app:icon="@drawable/fe_filter_icon"
-                app:iconTint="@color/fe_green_800"
-            />
+            <!-- SMALL DECORATION -->
+
+            <FrameLayout
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_food_icon">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="🍃"
+                    android:textSize="18sp" />
+
+            </FrameLayout>
 
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
 
-    <!-- LOCATION BADGE -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/locationBadge"
-        android:layout_width="wrap_content"
-        android:layout_height="42dp"
-        android:layout_marginStart="18dp"
-        android:layout_marginTop="170dp"
-        android:clickable="true"
-        android:focusable="true"
-        app:cardBackgroundColor="@color/fe_white"
-        app:cardCornerRadius="21dp"
-        app:cardElevation="7dp">
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:paddingStart="13dp"
-            android:paddingEnd="15dp">
+        <!-- ===================================================== -->
+        <!-- RESTAURANT SEARCH -->
+        <!-- ===================================================== -->
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="●"
-                android:textColor="@color/fe_green_700"
-                android:textSize="13sp" />
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/searchCard"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="29dp"
+            app:cardElevation="5dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="#E1EAE0">
 
-            <TextView
-                android:id="@+id/tvLocationBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="7dp"
-                android:text="Nearby restaurants"
-                android:textColor="@color/fe_text_primary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="7dp"
+                android:paddingEnd="7dp">
 
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+                <!-- SEARCH ICON -->
 
-    <!-- RECENTER -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnRecenter"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
-        android:layout_gravity="end"
-        android:layout_marginTop="174dp"
-        android:layout_marginEnd="18dp"
-        android:contentDescription="Recenter map"
-        android:text=""
-        app:backgroundTint="@color/fe_white"
-        app:cornerRadius="18dp"
-        app:icon="@android:drawable/ic_menu_mylocation"
-        app:iconTint="@color/fe_green_800"
-      />
+                <FrameLayout
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_search_icon">
 
-    <!-- SELECTED RESTAURANT PREVIEW -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:text="⌕"
+                        android:textColor="#1F633A"
+                        android:textSize="24sp"
+                        android:textStyle="bold" />
+
+                </FrameLayout>
+
+                <!-- INPUT -->
+
+                <EditText
+                    android:id="@+id/etRestaurantSearch"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
+                    android:background="@android:color/transparent"
+                    android:hint="Search restaurants or places"
+                    android:textColor="#183C27"
+                    android:textColorHint="#98A39B"
+                    android:textSize="13sp"
+                    android:textStyle="normal"
+                    android:singleLine="true"
+                    android:maxLines="1"
+                    android:inputType="text"
+                    android:imeOptions="actionSearch"
+                    android:padding="0dp" />
+
+                <!-- CLEAR -->
+
+                <TextView
+                    android:id="@+id/btnClearSearch"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:gravity="center"
+                    android:text="×"
+                    android:textColor="#718077"
+                    android:textSize="21sp"
+                    android:visibility="gone"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="@drawable/bg_filter_icon" />
+
+                <!-- FILTER -->
+
+                <TextView
+                    android:id="@+id/btnSearchFilter"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:gravity="center"
+                    android:text="☷"
+                    android:textColor="#356448"
+                    android:textSize="19sp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="@drawable/bg_filter_icon" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+        <!-- ===================================================== -->
+        <!-- RESTAURANT LIST -->
+        <!-- ===================================================== -->
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerRestaurants"
+            android:layout_width="match_parent"
+            android:layout_height="400dp"
+            android:layout_marginTop="2dp"
+            android:clipToPadding="false"
+            android:nestedScrollingEnabled="true"
+            android:overScrollMode="never"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="30dp" />
+    </LinearLayout>
+
+
+    <!-- ========================================================= -->
+    <!-- SELECTED RESTAURANT HERO CARD -->
+    <!-- ========================================================= -->
+
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/restaurantPreviewCard"
-        android:layout_width="250dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="16dp"
+        android:elevation="22dp"
         android:visibility="gone"
-        app:cardBackgroundColor="@color/fe_white"
-        app:cardCornerRadius="20dp"
-        app:cardElevation="12dp">
+        app:cardBackgroundColor="#FFFFFF"
+        app:cardCornerRadius="26dp"
+        app:cardElevation="18dp"
+        app:strokeWidth="1dp"
+        app:strokeColor="#DCE9DA">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="horizontal"
+            android:padding="10dp">
 
-            <ImageView
-                android:id="@+id/ivPreviewRestaurantImage"
-                android:layout_width="match_parent"
-                android:layout_height="125dp"
-                android:scaleType="centerCrop"
-                android:src="@drawable/fe_food_placeholder" />
+            <!-- IMAGE -->
+
+            <FrameLayout
+                android:layout_width="122dp"
+                android:layout_height="132dp">
+
+                <ImageView
+                    android:id="@+id/ivPreviewRestaurantImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Restaurant image"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ic_launcher_foreground" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="26dp"
+                    android:layout_marginStart="7dp"
+                    android:layout_marginTop="7dp"
+                    android:gravity="center"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:text="OPEN"
+                    android:textColor="#FFFFFF"
+                    android:textSize="8sp"
+                    android:textStyle="bold"
+                    android:background="@drawable/bg_open_badge" />
+
+            </FrameLayout>
+
+
+            <!-- DETAILS -->
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="13dp">
+                android:layout_width="0dp"
+                android:layout_height="132dp"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/tvPreviewRestaurantName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Restaurant"
-                    android:textColor="@color/fe_text_primary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Restaurant Name"
+                    android:textColor="#173F27"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    />
 
                 <TextView
                     android:id="@+id/tvPreviewRestaurantAddress"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:maxLines="1"
+                    android:layout_marginTop="4dp"
                     android:ellipsize="end"
-                    android:text="Nearby"
-                    android:textColor="@color/fe_text_secondary"
-                    android:textSize="11sp" />
+                    android:maxLines="2"
+                    android:text="Restaurant address"
+                    android:textColor="#7A847D"
+                    android:textSize="10sp" />
 
-                <TextView
-                    android:id="@+id/tvPreviewRestaurantRating"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:text="★ 4.8"
-                    android:textColor="@color/fe_orange_dark"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnWalkThere"
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="42dp"
-                    android:layout_marginTop="10dp"
-                    android:text="Walk there"
-                    android:textAllCaps="false"
-                    android:textColor="@android:color/white"
-                    android:textSize="12sp"
-                    app:backgroundTint="@color/fe_green_800"
-                    app:cornerRadius="15dp"
-                  />
-
-            </LinearLayout>
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <!-- BOTTOM SHEET -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/restaurantBottomSheet"
-        android:layout_width="match_parent"
-        android:layout_height="340dp"
-        android:layout_gravity="bottom"
-        app:behavior_hideable="false"
-        app:behavior_peekHeight="125dp"
-        app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior"
-        app:cardBackgroundColor="@color/fe_white"
-        app:cardCornerRadius="28dp"
-        app:cardElevation="18dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:paddingTop="10dp">
-
-            <View
-                android:id="@+id/dragHandle"
-                android:layout_width="42dp"
-                android:layout_height="5dp"
-                android:layout_gravity="center_horizontal"
-                android:background="@drawable/fe_drag_handle" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:paddingStart="20dp"
-                android:paddingTop="12dp"
-                android:paddingEnd="20dp"
-                android:paddingBottom="7dp">
-
-                <LinearLayout
-                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Explore nearby"
-                        android:textColor="@color/fe_text_primary"
-                        android:textSize="20sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Fresh picks around you"
-                        android:textColor="@color/fe_text_muted"
-                        android:textSize="11sp" />
-
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="SEE ALL"
-                    android:textColor="@color/fe_green_700"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
-            <!-- CATEGORIES -->
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
+                    android:layout_marginTop="8dp"
                     android:gravity="center_vertical"
-                    android:paddingStart="18dp"
-                    android:paddingEnd="18dp">
+                    android:orientation="horizontal">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/chipAll"
+                    <TextView
+                        android:id="@+id/tvPreviewRestaurantRating"
                         android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:minWidth="0dp"
-                        android:text="All"
-                        android:textAllCaps="false"
-                        android:textColor="@android:color/white"
-                        android:textSize="12sp"
-                        app:backgroundTint="@color/fe_green_800"
-                        app:cornerRadius="19dp"
-                />
+                        android:layout_height="30dp"
+                        android:gravity="center"
+                        android:paddingStart="9dp"
+                        android:paddingEnd="9dp"
+                        android:text="⭐ 4.5"
+                        android:textColor="#245C36"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/bg_rating_pill" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/chipBurgers"
+                    <TextView
                         android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:layout_marginStart="7dp"
-                        android:minWidth="0dp"
-                        android:text="🍔 Burgers"
-                        android:textAllCaps="false"
-                        android:textColor="@color/fe_text_secondary"
-                        android:textSize="12sp"
-                        app:backgroundTint="@color/fe_chip"
-                        app:cornerRadius="19dp"
-                   />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/chipChicken"
-                        android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:layout_marginStart="7dp"
-                        android:minWidth="0dp"
-                        android:text="🍗 Chicken"
-                        android:textAllCaps="false"
-                        android:textColor="@color/fe_text_secondary"
-                        android:textSize="12sp"
-                        app:backgroundTint="@color/fe_chip"
-                        app:cornerRadius="19dp"
-                    />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/chipRice"
-                        android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:layout_marginStart="7dp"
-                        android:minWidth="0dp"
-                        android:text="🍚 Rice"
-                        android:textAllCaps="false"
-                        android:textColor="@color/fe_text_secondary"
-                        android:textSize="12sp"
-                        app:backgroundTint="@color/fe_chip"
-                        app:cornerRadius="19dp"
-                       />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/chipDrinks"
-                        android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:layout_marginStart="7dp"
-                        android:minWidth="0dp"
-                        android:text="🥤 Drinks"
-                        android:textAllCaps="false"
-                        android:textColor="@color/fe_text_secondary"
-                        android:textSize="12sp"
-                        app:backgroundTint="@color/fe_chip"
-                        app:cornerRadius="19dp"
-                     />
+                        android:layout_height="30dp"
+                        android:layout_marginStart="6dp"
+                        android:gravity="center"
+                        android:paddingStart="9dp"
+                        android:paddingEnd="9dp"
+                        android:text="Nearby"
+                        android:textColor="#54705D"
+                        android:textSize="9sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/bg_nearby_pill" />
 
                 </LinearLayout>
-            </HorizontalScrollView>
 
-            <!-- RESTAURANTS -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerRestaurants"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:clipToPadding="false"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="14dp" />
+
+                <!-- ACTIONS -->
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <!-- MENU -->
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="View Menu  →"
+                        android:textColor="#1F633A"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/bg_menu_button" />
+
+                    <!-- WALK -->
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/btnWalkThere"
+                        android:layout_width="76dp"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="7dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        app:cardBackgroundColor="#1F633A"
+                        app:cardCornerRadius="19dp"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:gravity="center"
+                                android:text="🚶"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="3dp"
+                                android:text="Walk"
+                                android:textColor="#FFFFFF"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
+
+                        </LinearLayout>
+
+                    </com.google.android.material.card.MaterialCardView>
+
+                </LinearLayout>
+
+            </LinearLayout>
 
         </LinearLayout>
 

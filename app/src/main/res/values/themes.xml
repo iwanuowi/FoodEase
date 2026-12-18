@@ -4,27 +4,23 @@
     <style name="Theme.FoodEase"
         parent="Theme.Material3.DayNight.NoActionBar">
 
-        <!-- Your normal app theme -->
+        <item name="android:statusBarColor">#FF5A36</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <item name="android:navigationBarColor">#FFF7F2</item>
 
     </style>
+
 
     <style name="Theme.FoodEase.Splash"
         parent="Theme.SplashScreen">
 
-        <item name="windowSplashScreenBackground">
-            @color/white
-        </item>
+        <item name="windowSplashScreenBackground">@color/white</item>
+        <item name="windowActionModeOverlay">true</item>
+        <item name="android:windowNoTitle">true</item>
 
-        <item name="windowSplashScreenAnimatedIcon">
-            @drawable/foodease_logo
-        </item>
-
-        <item name="postSplashScreenTheme">
-            @style/Theme.FoodEase
-        </item>
+        <item name="postSplashScreenTheme">@style/Theme.FoodEase</item>
 
     </style>
-
-
 
 </resources>

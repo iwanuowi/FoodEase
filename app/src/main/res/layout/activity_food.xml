@@ -3,76 +3,246 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/white">
+    android:background="#F6FAF7">
 
-    <!-- ================================= -->
-    <!-- FoodEase / Menu Header -->
-    <!-- ================================= -->
+    <!-- TOP HEADER -->
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/foodHeader"
         android:layout_width="0dp"
-        android:layout_height="72dp"
-        android:paddingStart="20dp"
-        android:paddingEnd="12dp"
-        android:elevation="4dp"
-        android:background="@android:color/white"
-
+        android:layout_height="115dp"
+        android:background="@drawable/bg_food_header"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="22dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
+        <!-- Back -->
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/btnBack"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="#26FFFFFF"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="‹"
+                android:textColor="@android:color/white"
+                android:textSize="32sp"
+                android:textStyle="bold" />
+
+        </androidx.cardview.widget.CardView>
+
+
+        <!-- Cart -->
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/btnCart"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@android:color/white"
+            app:cardCornerRadius="15dp"
+            app:cardElevation="3dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="🛒"
+                android:textSize="20sp" />
+
+        </androidx.cardview.widget.CardView>
+
+
+        <!-- Cart badge -->
+
         <TextView
-            android:id="@+id/tvFoodTitle"
+            android:id="@+id/tvCartBadge"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:background="@drawable/bg_cart_badge"
+            android:gravity="center"
+            android:text="0"
+            android:textColor="@android:color/white"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="@id/btnCart"
+            app:layout_constraintTop_toTopOf="@id/btnCart" />
+
+
+        <!-- Header text -->
+
+        <TextView
+            android:id="@+id/tvRestaurantLabel"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-
-            android:text="Restaurant Menu"
-            android:textSize="24sp"
+            android:layout_marginStart="14dp"
+            android:text="NOW ORDERING FROM"
+            android:textColor="#BFE8CE"
+            android:textSize="10sp"
             android:textStyle="bold"
-            android:textColor="#222222"
-
-            app:layout_constraintStart_toStartOf="parent"
+            android:letterSpacing="0.08"
+            app:layout_constraintStart_toEndOf="@id/btnBack"
             app:layout_constraintEnd_toStartOf="@id/btnCart"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" />
+            app:layout_constraintTop_toTopOf="@id/btnBack" />
 
-        <Button
-            android:id="@+id/btnCart"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
 
-            android:text="🛒"
-            android:textSize="22sp"
+        <TextView
+            android:id="@+id/tvRestaurantName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Restaurant"
+            android:textColor="@android:color/white"
+            android:textSize="23sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toEndOf="@id/btnBack"
+            app:layout_constraintEnd_toStartOf="@id/btnCart"
+            app:layout_constraintTop_toBottomOf="@id/tvRestaurantLabel" />
 
-            android:backgroundTint="#FF6B35"
 
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" />
+        <TextView
+            android:id="@+id/tvMenuSubtitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginTop="3dp"
+            android:text="Fresh food, made just for you"
+            android:textColor="#D9F2E1"
+            android:textSize="12sp"
+            app:layout_constraintStart_toEndOf="@id/btnBack"
+            app:layout_constraintEnd_toStartOf="@id/btnCart"
+            app:layout_constraintTop_toBottomOf="@id/tvRestaurantName" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 
-    <!-- ================================= -->
-    <!-- CATEGORY FILTER -->
-    <!-- ================================= -->
+    <!-- SEARCH BAR -->
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/searchCard"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginStart="18dp"
+        android:layout_marginEnd="18dp"
+        android:layout_marginTop="-18dp"
+        app:cardBackgroundColor="@android:color/white"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="5dp"
+        app:layout_constraintTop_toBottomOf="@id/foodHeader"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <TextView
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_search_icon"
+                android:gravity="center"
+                android:text="⌕"
+                android:textColor="#16834A"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvSearchHint"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:text="Search for dishes..."
+                android:textColor="#89968E"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="FILTER"
+                android:textColor="#16834A"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+    </androidx.cardview.widget.CardView>
+
+
+    <!-- EXPLORE TITLE -->
+
+    <LinearLayout
+        android:id="@+id/categoryTitleContainer"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginTop="22dp"
+        android:orientation="vertical"
+        app:layout_constraintTop_toBottomOf="@id/searchCard"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:id="@+id/tvCategoryTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Explore the menu"
+            android:textColor="#183A29"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="Pick something delicious"
+            android:textColor="#829088"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+
+
+    <!-- CATEGORIES -->
 
     <HorizontalScrollView
         android:id="@+id/categoryScroll"
         android:layout_width="0dp"
         android:layout_height="58dp"
-
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-
+        android:layout_marginTop="8dp"
+        android:clipToPadding="false"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
         android:scrollbars="none"
-        android:overScrollMode="never"
-
-        app:layout_constraintTop_toBottomOf="@id/foodHeader"
+        app:layout_constraintTop_toBottomOf="@id/categoryTitleContainer"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -80,150 +250,271 @@
             android:id="@+id/categoryContainer"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-
             android:gravity="center_vertical"
             android:orientation="horizontal">
-
-            <!-- ALL -->
 
             <TextView
                 android:id="@+id/btnCategoryAll"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
-
-                android:layout_marginEnd="8dp"
-
+                android:layout_height="40dp"
+                android:layout_marginEnd="9dp"
+                android:background="@drawable/category_selected"
                 android:gravity="center"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-
-                android:text="All"
-                android:textSize="14sp"
-                android:textStyle="bold"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:text="Popular"
                 android:textColor="@android:color/white"
-
-                android:background="@drawable/category_selected" />
-
-
-            <!-- MAIN COURSE -->
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnCategoryMainCourse"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
-
-                android:layout_marginEnd="8dp"
-
+                android:layout_height="40dp"
+                android:layout_marginEnd="9dp"
+                android:background="@drawable/category_unselected"
                 android:gravity="center"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
-
-                android:text="Main Course"
-                android:textSize="14sp"
-                android:textColor="#333333"
-
-                android:background="@drawable/category_unselected" />
-
-
-            <!-- APPETIZER -->
+                android:text="Meals"
+                android:textColor="#41604F"
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/btnCategoryAppetizer"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
-
-                android:layout_marginEnd="8dp"
-
+                android:layout_height="40dp"
+                android:layout_marginEnd="9dp"
+                android:background="@drawable/category_unselected"
                 android:gravity="center"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
-
-                android:text="Appetizer"
-                android:textSize="14sp"
-                android:textColor="#333333"
-
-                android:background="@drawable/category_unselected" />
-
-
-            <!-- SNACK -->
+                android:text="Healthy"
+                android:textColor="#41604F"
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/btnCategorySnack"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
-
-                android:layout_marginEnd="8dp"
-
+                android:layout_height="40dp"
+                android:layout_marginEnd="9dp"
+                android:background="@drawable/category_unselected"
                 android:gravity="center"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
-
-                android:text="Snack"
-                android:textSize="14sp"
-                android:textColor="#333333"
-
-                android:background="@drawable/category_unselected" />
-
-
-            <!-- DESSERT -->
+                android:text="Snacks"
+                android:textColor="#41604F"
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/btnCategoryDessert"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
-
-                android:layout_marginEnd="8dp"
-
+                android:layout_height="40dp"
+                android:layout_marginEnd="9dp"
+                android:background="@drawable/category_unselected"
                 android:gravity="center"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
-
-                android:text="Dessert"
-                android:textSize="14sp"
-                android:textColor="#333333"
-
-                android:background="@drawable/category_unselected" />
-
-
-            <!-- DRINK -->
+                android:text="Desserts"
+                android:textColor="#41604F"
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/btnCategoryDrink"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
-
+                android:layout_height="40dp"
+                android:background="@drawable/category_unselected"
                 android:gravity="center"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
-
-                android:text="Drink"
-                android:textSize="14sp"
-                android:textColor="#333333"
-
-                android:background="@drawable/category_unselected" />
+                android:text="Drinks"
+                android:textColor="#41604F"
+                android:textSize="12sp" />
 
         </LinearLayout>
 
     </HorizontalScrollView>
 
 
-    <!-- ================================= -->
-    <!-- Food List -->
-    <!-- ================================= -->
+    <!-- MENU TITLE -->
+
+    <LinearLayout
+        android:id="@+id/menuLabelContainer"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        app:layout_constraintTop_toBottomOf="@id/categoryScroll"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvMenuLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Our Menu"
+                android:textColor="#183A29"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvMenuCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Freshly prepared for you"
+                android:textColor="#87938C"
+                android:textSize="11sp" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvSeeAll"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:text="See all"
+            android:textColor="#16834A"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+
+    <!-- FOOD LIST -->
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerFoods"
-
         android:layout_width="0dp"
         android:layout_height="0dp"
-
+        android:layout_marginTop="5dp"
         android:clipToPadding="false"
-        android:padding="12dp"
-
-        app:layout_constraintTop_toBottomOf="@id/categoryScroll"
+        android:paddingStart="12dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="118dp"
+        app:layout_constraintTop_toBottomOf="@id/menuLabelContainer"
         app:layout_constraintBottom_toBottomOf="parent"
-
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
+
+
+    <!-- ORDERING STATUS -->
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/orderingStatusCard"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:layout_marginStart="18dp"
+        android:layout_marginBottom="88dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="#E5F6EB"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="3dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="13dp"
+            android:paddingEnd="13dp">
+
+            <TextView
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/bg_status_dot"
+                android:text="" />
+
+            <TextView
+                android:id="@+id/tvOrderingStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:text="Ordering"
+                android:textColor="#16834A"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+    </androidx.cardview.widget.CardView>
+
+
+    <!-- START ORDERING -->
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/btnStartOrdering"
+        android:layout_width="0dp"
+        android:layout_height="60dp"
+        android:layout_marginStart="18dp"
+        android:layout_marginEnd="18dp"
+        android:layout_marginBottom="18dp"
+        android:clickable="true"
+        android:focusable="true"
+        app:cardBackgroundColor="#16834A"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="7dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ready to order?"
+                    android:textColor="#CDEED8"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:text="Start your order"
+                    android:textColor="@android:color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_order_arrow"
+                android:gravity="center"
+                android:text="→"
+                android:textColor="#16834A"
+                android:textSize="21sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+    </androidx.cardview.widget.CardView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

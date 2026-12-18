@@ -2,99 +2,204 @@
 
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+
     android:orientation="vertical"
-    android:padding="28dp"
+
+    android:paddingStart="26dp"
+    android:paddingEnd="26dp"
+    android:paddingTop="28dp"
+    android:paddingBottom="24dp"
+
     android:background="@drawable/dialog_background">
 
-    <!-- FoodEase -->
+
+    <!-- FOOD EASE BRAND -->
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+
+        android:layout_gravity="center_horizontal"
+
         android:text="FoodEase"
-        android:textSize="26sp"
-        android:textStyle="bold"
-        android:textColor="#222222"
-        android:layout_gravity="center_horizontal" />
+        android:textColor="#43A047"
+        android:textSize="25sp"
+        android:textStyle="bold" />
 
-    <!-- Welcome -->
+
+    <!-- GREEN DIVIDER -->
+
+    <View
+        android:layout_width="42dp"
+        android:layout_height="3dp"
+
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="10dp"
+
+        android:background="#43A047" />
+
+
+    <!-- WELCOME -->
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:text="Welcome!"
-        android:textSize="23sp"
-        android:textStyle="bold"
-        android:textColor="#222222"
-        android:layout_gravity="center_horizontal" />
 
-    <!-- Restaurant -->
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="18dp"
+
+        android:text="Welcome! 👋"
+        android:textColor="#29221E"
+        android:textSize="23sp"
+        android:textStyle="bold" />
+
+
+    <!-- RESTAURANT -->
 
     <TextView
         android:id="@+id/tvDialogRestaurantName"
+
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center"
-        android:text="Restaurant"
-        android:textSize="16sp"
-        android:textColor="#666666" />
 
-    <!-- Instruction -->
+        android:layout_marginTop="7dp"
+
+        android:gravity="center"
+
+        android:text="Restaurant"
+        android:textColor="#43A047"
+        android:textSize="16sp"
+        android:textStyle="bold"
+
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+
+    <!-- TABLE ICON -->
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="22dp"
+
+        android:text="🍽️"
+        android:textSize="34sp" />
+
+
+    <!-- INSTRUCTION -->
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="22dp"
+
+        android:layout_marginTop="10dp"
+
         android:gravity="center"
-        android:text="Please enter your table number"
-        android:textSize="15sp"
-        android:textColor="#555555" />
 
-    <!-- Table Number -->
+        android:text="Which table are you sitting at?"
+        android:textColor="#29221E"
+        android:textSize="17sp"
+        android:textStyle="bold" />
 
-    <!-- Buttons -->
+
+    <!-- DESCRIPTION -->
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+
+        android:layout_marginTop="5dp"
+
+        android:gravity="center"
+
+        android:text="Enter your table number to start ordering."
+        android:textColor="#8E8179"
+        android:textSize="13sp" />
+
+
+    <!-- TABLE NUMBER INPUT -->
 
     <EditText
         android:id="@+id/etTableNumber"
+
         android:layout_width="match_parent"
-        android:layout_height="54dp"
-        android:layout_marginTop="14dp"
+        android:layout_height="58dp"
+
+        android:layout_marginTop="16dp"
+
         android:background="@drawable/table_input_background"
+
         android:gravity="center"
+
         android:hint="Table number"
+
         android:inputType="number"
-        android:textSize="20sp" />
+        android:maxLength="3"
+
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+
+        android:textColor="#29221E"
+        android:textColorHint="#9E948E"
+        android:textSize="21sp"
+        android:textStyle="bold" />
+
+
+    <!-- BUTTONS -->
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="18dp">
+        android:layout_height="52dp"
 
-        <!-- Cancel -->
+        android:layout_marginTop="18dp"
 
-        <Button
+        android:orientation="horizontal">
+
+
+        <!-- CANCEL -->
+
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnCancelTable"
+
             android:layout_width="0dp"
-            android:layout_height="50dp"
+            android:layout_height="match_parent"
+
             android:layout_weight="1"
+
+            android:background="@drawable/table_cancel_button"
+            android:backgroundTint="@null"
+
             android:text="Cancel"
-            android:textSize="14sp" />
+            android:textAllCaps="false"
+            android:textColor="#388E3C"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
-        <!-- Continue -->
 
-        <Button
+        <!-- START ORDERING -->
+
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnContinue"
+
             android:layout_width="0dp"
-            android:layout_height="50dp"
+            android:layout_height="match_parent"
+
             android:layout_weight="1"
             android:layout_marginStart="10dp"
-            android:text="Continue"
-            android:textSize="14sp" />
+
+            android:background="@drawable/table_continue_button"
+            android:backgroundTint="@null"
+
+            android:text="Start Ordering →"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
     </LinearLayout>
 

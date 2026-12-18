@@ -84,8 +84,11 @@ class OrderAdapter(
         // TABLE
         // =====================================================
 
-        holder.table.text =
-            "Table ${order.tableNumber}"
+        if (order.orderType == "TAKE_AWAY") {
+            holder.table.text = "Take Away"
+        } else {
+            holder.table.text = "Dine In • Table ${order.tableNumber}"
+        }
 
 
         // =====================================================

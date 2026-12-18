@@ -2,4 +2,33 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- FoodEase -->
+    <color name="food_green">#16A34A</color>
+    <color name="food_green_dark">#0B7A32</color>
+    <color name="food_green_light">#DCFCE7</color>
+    <color name="food_mint">#F0FDF4</color>
+
+    <!-- Neutrals -->
+    <color name="food_background">#F7FBF7</color>
+    <color name="food_surface">#FFFFFF</color>
+    <color name="food_text">#14261A</color>
+    <color name="food_text_secondary">#718077</color>
+
+    <color name="greenie_primary">#174C2B</color>
+    <color name="greenie_primary_dark">#10351E</color>
+
+    <color name="greenie_secondary">#2F8F46</color>
+    <color name="greenie_fresh">#63B95E</color>
+
+    <color name="greenie_mint">#E4F4E2</color>
+    <color name="greenie_soft">#F2F7F0</color>
+
+    <color name="greenie_background">#F6F9F4</color>
+    <color name="greenie_surface">#FCFFFA</color>
+
+    <color name="greenie_text_primary">#153E24</color>
+    <color name="greenie_text_secondary">#788279</color>
+
+    <color name="greenie_border">#E1EBDF</color>
 </resources>

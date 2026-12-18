@@ -15,6 +15,7 @@ class RestaurantAdapter(
     private var restaurants: List<Restaurant>,
     private val onRestaurantClick: (Restaurant) -> Unit
 ) : RecyclerView.Adapter<RestaurantAdapter.RestaurantViewHolder>() {
+
     private var userLatitude: Double? = null
     private var userLongitude: Double? = null
 
@@ -22,12 +23,11 @@ class RestaurantAdapter(
         latitude: Double,
         longitude: Double
     ) {
-
         userLatitude = latitude
         userLongitude = longitude
-
         notifyDataSetChanged()
     }
+
     class RestaurantViewHolder(itemView: View) :
         RecyclerView.ViewHolder(itemView) {
 
@@ -49,8 +49,7 @@ class RestaurantAdapter(
         val price: TextView =
             itemView.findViewById(R.id.tvRestaurantPrice)
 
-        val ratingText: TextView =
-            itemView.findViewById(R.id.tvRestaurantRatingText)
+
 
         val viewMenuButton: com.google.android.material.button.MaterialButton =
             itemView.findViewById(R.id.btnViewMenu)
@@ -76,13 +75,11 @@ class RestaurantAdapter(
         position: Int
     ) {
 
-        // Get current restaurant FIRST
         val restaurant = restaurants[position]
 
-
-        // =====================================================
-        // DISTANCE FROM USER
-        // =====================================================
+        // ========================================
+        // DISTANCE
+        // ========================================
 
         val latitude = userLatitude
         val longitude = userLongitude
@@ -99,8 +96,7 @@ class RestaurantAdapter(
                 distance
             )
 
-            val distanceKm =
-                distance[0] / 1000.0
+            val distanceKm = distance[0] / 1000.0
 
             holder.distance.text =
                 if (distanceKm < 1.0) {
@@ -118,10 +114,9 @@ class RestaurantAdapter(
                 View.GONE
         }
 
-
-        // =====================================================
+        // ========================================
         // RESTAURANT IMAGE
-        // =====================================================
+        // ========================================
 
         val imageId = restaurant.image?.id
 
@@ -131,6 +126,17 @@ class RestaurantAdapter(
                 "${ApiClient.BASE_URL}images/$imageId/data"
 
             holder.image.load(imageUrl) {
+
+                // Cache image using its database ID
+                memoryCacheKey(
+                    "restaurant_image_$imageId"
+                )
+
+                diskCacheKey(
+                    "restaurant_image_$imageId"
+                )
+
+                crossfade(200)
 
                 placeholder(
                     R.drawable.ic_launcher_background
@@ -143,15 +149,17 @@ class RestaurantAdapter(
 
         } else {
 
+            // Clear any previous recycled image
+            holder.image.load(null)
+
             holder.image.setImageResource(
                 R.drawable.ic_launcher_background
             )
         }
 
-
-        // =====================================================
+        // ========================================
         // RESTAURANT INFORMATION
-        // =====================================================
+        // ========================================
 
         holder.name.text =
             restaurant.name
@@ -159,61 +167,49 @@ class RestaurantAdapter(
         holder.address.text =
             restaurant.address
 
-
-        // =====================================================
+        // ========================================
         // RATING
-        // =====================================================
+        // ========================================
 
         holder.rating.text =
             "⭐ ${restaurant.rating}"
 
-        holder.ratingText.text =
-            "⭐ ${restaurant.rating} · ${restaurant.reviewCount} reviews"
 
-
-        // =====================================================
+        // ========================================
         // PRICE
-        // =====================================================
+        // ========================================
 
         holder.price.text =
             restaurant.priceRange
 
-
-        // =====================================================
+        // ========================================
         // CARD CLICK
-        // =====================================================
+        // ========================================
 
         holder.itemView.setOnClickListener {
-
-            onRestaurantClick(
-                restaurant
-            )
+            onRestaurantClick(restaurant)
         }
 
-
-        // =====================================================
+        // ========================================
         // VIEW MENU
-        // =====================================================
+        // ========================================
 
         holder.viewMenuButton.setOnClickListener {
-
-            onRestaurantClick(
-                restaurant
-            )
+            onRestaurantClick(restaurant)
         }
     }
-    override fun getItemCount(): Int {
 
-        return restaurants.size
-    }
+    override fun getItemCount(): Int =
+        restaurants.size
 
     fun updateRestaurants(
         newRestaurants: List<Restaurant>
     ) {
+        if (restaurants == newRestaurants) {
+            return
+        }
 
-        restaurants =
-            newRestaurants
-
+        restaurants = newRestaurants
         notifyDataSetChanged()
     }
 

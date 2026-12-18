@@ -2,38 +2,22 @@ package com.example.foodease
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import android.os.Handler
+import android.os.Looper
+import androidx.activity.ComponentActivity
 
-class SplashActivity : AppCompatActivity() {
+class SplashActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
-
-        installSplashScreen()
-
         super.onCreate(savedInstanceState)
 
-        val prefs = getSharedPreferences(
-            "FoodEasePrefs",
-            MODE_PRIVATE
-        )
+        setContentView(R.layout.activity_splash)
 
-        val token = prefs.getString(
-            "jwt_token",
-            null
-        )
+        Handler(Looper.getMainLooper()).postDelayed({
 
-        val nextActivity =
-            if (!token.isNullOrEmpty()) {
-                MainActivity::class.java
-            } else {
-                LoginActivity::class.java
-            }
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
 
-        startActivity(
-            Intent(this, nextActivity)
-        )
-
-        finish()
+        }, 2000)
     }
 }

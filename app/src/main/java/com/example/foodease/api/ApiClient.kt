@@ -9,7 +9,8 @@ import java.util.concurrent.TimeUnit
 object ApiClient {
 
     // Android physical device
-//    const val BASE_URL = "http://10.1.100.1:8080/"
+//    const val BASE_URL = "http://10.102.206.219:8080/"
+//     const val BASE_URL = "http://192.168.0.131:8080/"
     const val BASE_URL = "http://127.0.0.1:8080/"
 
     // OSRM routing server

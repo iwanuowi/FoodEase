@@ -3,6 +3,7 @@ package com.example.foodease
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.location.Location
 import android.location.LocationListener
@@ -16,6 +17,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -24,34 +26,45 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+
 import coil.load
+
 import com.example.foodease.api.ApiClient
+import com.example.foodease.api.OsrmRouteResponse
 import com.example.foodease.api.Restaurant
+import com.example.foodease.api.RoutingApiClient
 import com.example.foodease.api.TokenManager
+
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
+
 import org.maplibre.android.annotations.Marker
 import org.maplibre.android.annotations.MarkerOptions
 import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
-import android.graphics.Color
-import com.example.foodease.api.OsrmRouteResponse
-import com.example.foodease.api.RoutingApiClient
-import com.google.android.material.button.MaterialButton
+
+import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.PropertyFactory.lineColor
+import org.maplibre.android.style.layers.PropertyFactory.lineOpacity
+import org.maplibre.android.style.layers.PropertyFactory.lineWidth
+import org.maplibre.android.style.sources.GeoJsonSource
+
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
-import org.maplibre.android.style.layers.LineLayer
-import org.maplibre.android.style.layers.PropertyFactory.lineColor
-import org.maplibre.android.style.layers.PropertyFactory.lineWidth
-import org.maplibre.android.style.layers.PropertyFactory.lineOpacity
-import org.maplibre.android.style.sources.GeoJsonSource
 
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+
+import android.text.Editable
+import android.text.TextWatcher
+import android.widget.EditText
 
 
 class MainActivity : AppCompatActivity() {
@@ -67,26 +80,49 @@ class MainActivity : AppCompatActivity() {
     private var userLatitude: Double? = null
     private var userLongitude: Double? = null
 
+    private lateinit var navbar: View
+    private lateinit var searchCard: View
+    private lateinit var locationBadge: View
+    private lateinit var restaurantBottomSheet: View
+    private lateinit var bottomSheetBehavior: BottomSheetBehavior<View>
+
+    private lateinit var navigationPanel: MaterialCardView
+    private lateinit var btnCancelNavigation: MaterialButton
+    private lateinit var btnNavigationBack: TextView
+    private lateinit var tvNavigationRestaurant: TextView
+    private lateinit var tvNavigationInfo: TextView
+
     private val LOCATION_PERMISSION_REQUEST = 1001
 
+
     // =========================================================
-    // RESTAURANT LIST
+    // RESTAURANTS
     // =========================================================
 
     private lateinit var recyclerRestaurants: RecyclerView
     private lateinit var restaurantAdapter: RestaurantAdapter
+
+    private var allRestaurants =
+        emptyList<Restaurant>()
+
+    private lateinit var etRestaurantSearch: EditText
+    private lateinit var btnClearSearch: TextView
+
 
     // =========================================================
     // MAP
     // =========================================================
 
     private lateinit var mapView: MapView
+
     private var mapLibreMap: MapLibreMap? = null
+
     private var walkingRouteSource: GeoJsonSource? = null
     private var walkingRouteLayer: LineLayer? = null
 
+
     // =========================================================
-    // RESTAURANT PROXIMITY
+    // RESTAURANT MARKERS
     // =========================================================
 
     private val nearbyRestaurantIndicators =
@@ -95,7 +131,66 @@ class MainActivity : AppCompatActivity() {
     private val markerRestaurants =
         HashMap<Marker, Restaurant>()
 
-    // 100 KM
+
+    // =========================================================
+    // SELECTED RESTAURANT
+    // =========================================================
+
+    private var selectedRestaurant: Restaurant? = null
+
+
+    // =========================================================
+    // PREVIEW CARD
+    // =========================================================
+
+    private lateinit var restaurantPreviewCard: View
+
+    private lateinit var ivPreviewRestaurantImage: ImageView
+    private lateinit var tvPreviewRestaurantName: TextView
+    private lateinit var tvPreviewRestaurantAddress: TextView
+    private lateinit var tvPreviewRestaurantRating: TextView
+
+    private lateinit var btnWalkThere: MaterialCardView
+
+
+
+
+    // =========================================================
+    // WALKING NAVIGATION
+    // =========================================================
+
+    private var isWalkingNavigation = false
+
+    private var navigationRestaurant: Restaurant? = null
+
+    private var navigationRouteCoordinates =
+        emptyList<List<Double>>()
+
+    private var lastNavigationBearing = 0.0
+
+    private var lastRerouteLocation: Location? = null
+
+
+    // =========================================================
+    // CAMERA
+    // =========================================================
+
+    private var hasCenteredOnUser = false
+
+
+    // =========================================================
+    // CONSTANTS
+    // =========================================================
+
+    private val REROUTE_DISTANCE_METERS = 25f
+
+    private val ARRIVAL_DISTANCE_METERS = 25f
+
+
+    // =========================================================
+    // RESTAURANT RADIUS
+    // =========================================================
+
     private fun getRestaurantProximityMeters(): Float {
 
         val sharedPreferences =
@@ -113,62 +208,59 @@ class MainActivity : AppCompatActivity() {
         return radiusKm * 1000f
     }
 
-    // =========================================================
-    // SELECTED RESTAURANT
-    // =========================================================
-
-    private var selectedRestaurant: Restaurant? = null
-
-    // =========================================================
-    // PREVIEW CARD
-    // =========================================================
-
-    private lateinit var restaurantPreviewCard: View
-    private lateinit var ivPreviewRestaurantImage: ImageView
-    private lateinit var tvPreviewRestaurantName: TextView
-    private lateinit var tvPreviewRestaurantAddress: TextView
-    private lateinit var tvPreviewRestaurantRating: TextView
-    private lateinit var btnWalkThere: Button
-
-    // =========================================================
-    // USER LOCATION CAMERA
-    // =========================================================
-
-    private var hasCenteredOnUser = false
-
-    // =========================================================
-    // USER DOT ANIMATION
-    // =========================================================
-
-    private var userPulseAnimationStarted = false
-
 
     // =========================================================
     // ON CREATE
     // =========================================================
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(
+        savedInstanceState: Bundle?
+    ) {
 
         super.onCreate(savedInstanceState)
-
         enableEdgeToEdge()
 
-        setContentView(R.layout.activity_main)
+        setContentView(
+            R.layout.activity_main
+        )
 
+        etRestaurantSearch = findViewById(R.id.etRestaurantSearch)
+        btnClearSearch = findViewById(R.id.btnClearSearch)
+        navbar = findViewById(R.id.navbar)
+        searchCard = findViewById(R.id.searchCard)
+        locationBadge = findViewById(R.id.locationBadge)
+        restaurantBottomSheet = findViewById(R.id.restaurantBottomSheet)
+
+        navigationPanel = findViewById(R.id.navigationPanel)
+        btnCancelNavigation = findViewById(R.id.btnCancelNavigation)
+        btnNavigationBack = findViewById(R.id.btnNavigationBack)
+        tvNavigationRestaurant = findViewById(R.id.tvNavigationRestaurant)
+        tvNavigationInfo = findViewById(R.id.tvNavigationInfo)
 
         // =====================================================
         // USER LOCATION VIEWS
         // =====================================================
 
         userLocationPulse =
-            findViewById(R.id.userLocationPulse)
+            findViewById(
+                R.id.userLocationPulse
+            )
 
         userLocationRing =
-            findViewById(R.id.userLocationRing)
+            findViewById(
+                R.id.userLocationRing
+            )
 
-        userLocationPulse.visibility = View.VISIBLE
-        userLocationRing.visibility = View.VISIBLE
+        userLocationPulse.visibility =
+            View.VISIBLE
 
+        userLocationRing.visibility =
+            View.VISIBLE
+
+
+        // =====================================================
+        // LOCATION MANAGER
+        // =====================================================
 
         locationManager =
             getSystemService(
@@ -188,7 +280,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.restaurantBottomSheet
             )
 
-        val bottomSheetBehavior =
+        bottomSheetBehavior =
             BottomSheetBehavior.from(
                 restaurantBottomSheet
             )
@@ -198,11 +290,28 @@ class MainActivity : AppCompatActivity() {
         bottomSheetBehavior.state =
             BottomSheetBehavior.STATE_COLLAPSED
 
-        bottomSheetBehavior.isHideable = false
+        bottomSheetBehavior.isHideable =
+            false
 
 
         // =====================================================
-        // RESTAURANT PREVIEW CARD
+        // LOCATION BADGE
+        // =====================================================
+
+        val locationBadge =
+            findViewById<MaterialCardView>(
+                R.id.locationBadge
+            )
+
+        locationBadge.setOnClickListener {
+
+            bottomSheetBehavior.state =
+                BottomSheetBehavior.STATE_EXPANDED
+        }
+
+
+        // =====================================================
+        // RESTAURANT PREVIEW
         // =====================================================
 
         restaurantPreviewCard =
@@ -235,17 +344,18 @@ class MainActivity : AppCompatActivity() {
                 R.id.btnWalkThere
             )
 
-        btnWalkThere.setOnClickListener {
+        navigationPanel = findViewById(R.id.navigationPanel)
+        btnCancelNavigation = findViewById(R.id.btnCancelNavigation)
+        btnNavigationBack = findViewById(R.id.btnNavigationBack)
+        tvNavigationRestaurant = findViewById(R.id.tvNavigationRestaurant)
+        tvNavigationInfo = findViewById(R.id.tvNavigationInfo)
 
-            val restaurant =
-                selectedRestaurant
+        btnCancelNavigation.setOnClickListener {
+            finishWalkingNavigation()
+        }
 
-            if (restaurant != null) {
-
-                drawWalkingRoute(
-                    restaurant
-                )
-            }
+        btnNavigationBack.setOnClickListener {
+            finishWalkingNavigation()
         }
 
 
@@ -254,7 +364,25 @@ class MainActivity : AppCompatActivity() {
 
 
         // =====================================================
-        // PREVIEW CARD CLICK
+        // WALK THERE
+        // =====================================================
+
+        btnWalkThere.setOnClickListener {
+
+            val restaurant =
+                selectedRestaurant
+
+            if (restaurant != null) {
+
+                startWalkingNavigation(
+                    restaurant
+                )
+            }
+        }
+
+
+        // =====================================================
+        // PREVIEW CARD
         // =====================================================
 
         restaurantPreviewCard.setOnClickListener {
@@ -268,6 +396,44 @@ class MainActivity : AppCompatActivity() {
                     restaurant
                 )
             }
+        }
+
+        etRestaurantSearch.addTextChangedListener(object : TextWatcher {
+
+            override fun beforeTextChanged(
+                s: CharSequence?,
+                start: Int,
+                count: Int,
+                after: Int
+            ) {
+            }
+
+            override fun onTextChanged(
+                s: CharSequence?,
+                start: Int,
+                before: Int,
+                count: Int
+            ) {
+                val query = s?.toString()?.trim()?.lowercase() ?: ""
+
+                btnClearSearch.visibility =
+                    if (query.isEmpty()) View.GONE else View.VISIBLE
+
+                // Show restaurant results when searching
+                if (query.isNotEmpty()) {
+                    bottomSheetBehavior.state =
+                        BottomSheetBehavior.STATE_EXPANDED
+                }
+
+                filterRestaurants(query)
+            }
+
+            override fun afterTextChanged(s: Editable?) {
+            }
+        })
+
+        btnClearSearch.setOnClickListener {
+            etRestaurantSearch.text.clear()
         }
 
 
@@ -290,6 +456,11 @@ class MainActivity : AppCompatActivity() {
                 R.id.userProfile
             )
 
+        val btnMyOrders =
+            findViewById<Button>(
+                R.id.btnMyOrders
+            )
+
 
         userProfile.setOnClickListener {
 
@@ -300,12 +471,6 @@ class MainActivity : AppCompatActivity() {
                 )
             )
         }
-
-
-        val btnMyOrders =
-            findViewById<Button>(
-                R.id.btnMyOrders
-            )
 
 
         btnMyOrders.setOnClickListener {
@@ -369,7 +534,7 @@ class MainActivity : AppCompatActivity() {
 
 
         // =====================================================
-        // RESTAURANT RECYCLER VIEW
+        // RECYCLER VIEW
         // =====================================================
 
         recyclerRestaurants =
@@ -379,13 +544,13 @@ class MainActivity : AppCompatActivity() {
 
 
         restaurantAdapter =
-            RestaurantAdapter(
-                emptyList()
-            ) { restaurant ->
+            RestaurantAdapter(emptyList()) { restaurant ->
 
-                openRestaurant(
-                    restaurant
-                )
+                if (etRestaurantSearch.text.toString().trim().isNotEmpty()) {
+                    focusRestaurantOnMap(restaurant)
+                } else {
+                    openRestaurant(restaurant)
+                }
             }
 
 
@@ -394,6 +559,9 @@ class MainActivity : AppCompatActivity() {
 
         recyclerRestaurants.adapter =
             restaurantAdapter
+
+        requestUserLocation()
+
 
 
         // =====================================================
@@ -417,7 +585,7 @@ class MainActivity : AppCompatActivity() {
 
 
             // =================================================
-            // CAMERA MOVING
+            // CAMERA MOVE
             // =================================================
 
             map.addOnCameraMoveListener {
@@ -451,7 +619,7 @@ class MainActivity : AppCompatActivity() {
             map.setStyle(
                 Style.Builder()
                     .fromUri(
-                        "https://tiles.openfreemap.org/styles/liberty"
+                        "https://tiles.openfreemap.org/styles/bright"
                     )
             ) {
 
@@ -484,14 +652,12 @@ class MainActivity : AppCompatActivity() {
                     val restaurant =
                         markerRestaurants[marker]
 
-
                     if (restaurant != null) {
 
                         showRestaurantPreview(
                             restaurant
                         )
                     }
-
 
                     true
                 }
@@ -503,10 +669,13 @@ class MainActivity : AppCompatActivity() {
 
                 map.addOnMapClickListener {
 
-                    selectedRestaurant = null
+                    if (!isWalkingNavigation) {
 
-                    restaurantPreviewCard.visibility =
-                        View.GONE
+                        selectedRestaurant = null
+
+                        restaurantPreviewCard.visibility =
+                            View.GONE
+                    }
 
                     false
                 }
@@ -522,18 +691,29 @@ class MainActivity : AppCompatActivity() {
     }
 
 
+
+
+
     // =========================================================
     // LOCATION PERMISSION
     // =========================================================
 
     private fun requestUserLocation() {
 
-        if (
+        val fineGranted =
             ContextCompat.checkSelfPermission(
                 this,
                 Manifest.permission.ACCESS_FINE_LOCATION
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
+            ) == PackageManager.PERMISSION_GRANTED
+
+        val coarseGranted =
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+
+
+        if (!fineGranted && !coarseGranted) {
 
             ActivityCompat.requestPermissions(
                 this,
@@ -558,30 +738,87 @@ class MainActivity : AppCompatActivity() {
 
     private fun startUserLocationTracking() {
 
-        if (
+        val fineGranted =
             ActivityCompat.checkSelfPermission(
                 this,
                 Manifest.permission.ACCESS_FINE_LOCATION
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
+            ) == PackageManager.PERMISSION_GRANTED
+
+
+        val coarseGranted =
+            ActivityCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+
+
+        if (!fineGranted && !coarseGranted) {
             return
         }
 
 
-        locationManager.requestLocationUpdates(
-            LocationManager.GPS_PROVIDER,
-            2000L,
-            5f,
-            userLocationListener
-        )
+        try {
+
+            if (fineGranted) {
+
+                locationManager.requestLocationUpdates(
+                    LocationManager.GPS_PROVIDER,
+                    2000L,
+                    5f,
+                    userLocationListener
+                )
+            }
 
 
-        locationManager.requestLocationUpdates(
-            LocationManager.NETWORK_PROVIDER,
-            2000L,
-            5f,
-            userLocationListener
-        )
+            locationManager.requestLocationUpdates(
+                LocationManager.NETWORK_PROVIDER,
+                2000L,
+                5f,
+                userLocationListener
+            )
+
+
+            // =================================================
+            // GET LAST KNOWN LOCATION
+            // =================================================
+
+            var lastLocation: Location? = null
+
+
+            if (fineGranted) {
+
+                lastLocation =
+                    locationManager.getLastKnownLocation(
+                        LocationManager.GPS_PROVIDER
+                    )
+            }
+
+
+            if (lastLocation == null) {
+
+                lastLocation =
+                    locationManager.getLastKnownLocation(
+                        LocationManager.NETWORK_PROVIDER
+                    )
+            }
+
+
+            if (lastLocation != null) {
+
+                userLocationListener
+                    .onLocationChanged(
+                        lastLocation
+                    )
+            }
+
+        } catch (e: SecurityException) {
+
+            Log.e(
+                "FoodEaseLocation",
+                "Location permission error",
+                e
+            )
+        }
     }
 
 
@@ -596,12 +833,46 @@ class MainActivity : AppCompatActivity() {
                 location: Location
             ) {
 
+                val oldLocation =
+                    if (
+                        userLatitude != null &&
+                        userLongitude != null
+                    ) {
+
+                        Location(
+                            "previous"
+                        ).apply {
+
+                            latitude =
+                                userLatitude!!
+
+                            longitude =
+                                userLongitude!!
+                        }
+
+                    } else {
+                        null
+                    }
+
+
                 userLatitude =
                     location.latitude
 
                 userLongitude =
                     location.longitude
 
+
+                if (::restaurantAdapter.isInitialized) {
+                    val latitude = userLatitude
+                    val longitude = userLongitude
+
+                    if (latitude != null && longitude != null) {
+                        restaurantAdapter.updateUserLocation(
+                            latitude,
+                            longitude
+                        )
+                    }
+                }
 
                 Log.d(
                     "FoodEaseLocation",
@@ -621,24 +892,69 @@ class MainActivity : AppCompatActivity() {
                     location.latitude,
                     location.longitude
                 )
+
+
+                // =================================================
+                // WALKING NAVIGATION
+                // =================================================
+
+                if (isWalkingNavigation) {
+
+                    updateNavigationBearing(
+                        location
+                    )
+
+
+                    checkNavigationArrival(
+                        location
+                    )
+
+
+                    if (shouldReroute(location)) {
+
+                        navigationRestaurant?.let {
+
+                            drawWalkingRoute(
+                                it
+                            )
+                        }
+                    }
+
+
+                    // Follow user while navigating
+                    if (oldLocation != null) {
+
+                        moveCameraDuringNavigation(
+                            location
+                        )
+                    }
+                }
             }
 
 
             override fun onProviderEnabled(
                 provider: String
             ) {
+                Log.d(
+                    "FoodEaseLocation",
+                    "Provider enabled: $provider"
+                )
             }
 
 
             override fun onProviderDisabled(
                 provider: String
             ) {
+                Log.d(
+                    "FoodEaseLocation",
+                    "Provider disabled: $provider"
+                )
             }
         }
 
 
     // =========================================================
-    // UPDATE USER LOCATION
+    // UPDATE USER LOCATION MARKER
     // =========================================================
 
     private fun updateUserLocationMarker(
@@ -646,7 +962,10 @@ class MainActivity : AppCompatActivity() {
         longitude: Double
     ) {
 
-        val map = mapLibreMap ?: return
+        val map =
+            mapLibreMap
+                ?: return
+
 
         val userPosition =
             LatLng(
@@ -654,14 +973,15 @@ class MainActivity : AppCompatActivity() {
                 longitude
             )
 
+
         val screenPoint =
             map.projection.toScreenLocation(
                 userPosition
             )
 
+
         userLocationPulse.post {
 
-            // Get MapView position on screen
             val mapLocation =
                 IntArray(2)
 
@@ -669,22 +989,23 @@ class MainActivity : AppCompatActivity() {
                 mapLocation
             )
 
-            // Get main layout position on screen
+
             val mainLocation =
                 IntArray(2)
 
-            findViewById<View>(R.id.main)
-                .getLocationOnScreen(
-                    mainLocation
-                )
+            findViewById<View>(
+                R.id.main
+            ).getLocationOnScreen(
+                mainLocation
+            )
 
-            // Convert MapLibre screen coordinates
-            // into coordinates relative to main
+
             val x =
                 mapLocation[0] +
                         screenPoint.x -
                         mainLocation[0] -
                         userLocationPulse.width / 2f
+
 
             val y =
                 mapLocation[1] +
@@ -692,10 +1013,21 @@ class MainActivity : AppCompatActivity() {
                         mainLocation[1] -
                         userLocationPulse.height / 2f
 
-            userLocationPulse.x = x
-            userLocationPulse.y = y
 
-            // Make sure it is visible
+            userLocationPulse.x =
+                x
+
+            userLocationPulse.y =
+                y
+
+
+            userLocationRing.x =
+                x
+
+            userLocationRing.y =
+                y
+
+
             userLocationPulse.visibility =
                 View.VISIBLE
 
@@ -703,22 +1035,30 @@ class MainActivity : AppCompatActivity() {
                 View.VISIBLE
         }
 
-        // Center on user ONLY once
-        if (!hasCenteredOnUser) {
+
+        // =====================================================
+        // CENTER ON USER ONLY ONCE
+        // =====================================================
+
+        if (!hasCenteredOnUser && !isWalkingNavigation) {
 
             hasCenteredOnUser = true
 
-            map.cameraPosition =
-                CameraPosition.Builder()
-                    .target(userPosition)
-                    .zoom(14.0)
-                    .build()
+            map.animateCamera(
+                CameraUpdateFactory.newCameraPosition(
+                    CameraPosition.Builder()
+                        .target(userPosition)
+                        .zoom(14.0)
+                        .build()
+                ),
+                800
+            )
         }
     }
 
 
     // =========================================================
-    // UPDATE USER DOT DURING MAP MOVEMENT
+    // UPDATE USER MARKER WHILE CAMERA MOVES
     // =========================================================
 
     private fun updateUserLocationMarkerFromCurrentLocation() {
@@ -739,8 +1079,78 @@ class MainActivity : AppCompatActivity() {
     }
 
 
+    private fun filterRestaurants(query: String) {
+
+        if (!::restaurantAdapter.isInitialized) {
+            Log.e(
+                "FoodEaseSearch",
+                "Restaurant adapter is not initialized"
+            )
+            return
+        }
+
+        Log.d(
+            "FoodEaseSearch",
+            "Search query: '$query'"
+        )
+
+        Log.d(
+            "FoodEaseSearch",
+            "Total restaurants: ${allRestaurants.size}"
+        )
+
+        if (query.isEmpty()) {
+
+            restaurantAdapter.updateRestaurants(
+                allRestaurants
+            )
+
+            Log.d(
+                "FoodEaseSearch",
+                "Search cleared. Showing ${allRestaurants.size} restaurants"
+            )
+
+            return
+        }
+
+        val filteredRestaurants =
+            allRestaurants.filter { restaurant ->
+
+                val name =
+                    restaurant.name
+                        ?.trim()
+                        ?.lowercase()
+                        ?: ""
+
+                val address =
+                    restaurant.address
+                        ?.trim()
+                        ?.lowercase()
+                        ?: ""
+
+                name.contains(query) ||
+                        address.contains(query)
+            }
+
+        restaurantAdapter.updateRestaurants(
+            filteredRestaurants
+        )
+
+        Log.d(
+            "FoodEaseSearch",
+            "Found ${filteredRestaurants.size} restaurants"
+        )
+
+        filteredRestaurants.forEach {
+            Log.d(
+                "FoodEaseSearch",
+                "Result: ${it.name}"
+            )
+        }
+    }
+
     // =========================================================
-    // MOVE USER DOT WITHOUT RECENTERING MAP
+    // MOVE USER DOT ONLY
     // =========================================================
 
     private fun updateUserLocationMarkerPositionOnly(
@@ -801,6 +1211,13 @@ class MainActivity : AppCompatActivity() {
 
             userLocationPulse.y =
                 y
+
+
+            userLocationRing.x =
+                x
+
+            userLocationRing.y =
+                y
         }
     }
 
@@ -814,10 +1231,15 @@ class MainActivity : AppCompatActivity() {
         userLon: Double
     ) {
 
-        for (
-        restaurant
-        in restaurantAdapter.getRestaurants()
-        ) {
+        if (!::restaurantAdapter.isInitialized) {
+            return
+        }
+
+        val restaurants =
+            restaurantAdapter.getRestaurants()
+
+
+        for (restaurant in restaurants) {
 
             val distance =
                 FloatArray(1)
@@ -843,25 +1265,16 @@ class MainActivity : AppCompatActivity() {
             )
 
 
-            if (distanceMeters <= getRestaurantProximityMeters()) {
-
-                Log.d(
-                    "FoodEaseProximity",
-                    "${restaurant.name} is nearby"
-                )
-
+            if (
+                distanceMeters <=
+                getRestaurantProximityMeters()
+            ) {
 
                 showRestaurantProximity(
                     restaurant
                 )
 
             } else {
-
-                Log.d(
-                    "FoodEaseProximity",
-                    "${restaurant.name} is not nearby"
-                )
-
 
                 hideRestaurantProximity(
                     restaurant
@@ -871,27 +1284,26 @@ class MainActivity : AppCompatActivity() {
     }
 
 
-// =========================================================
-// RESTAURANT PROXIMITY GLOW
-// =========================================================
+    // =========================================================
+    // SHOW RESTAURANT GLOW
+    // =========================================================
 
     private fun showRestaurantProximity(
         restaurant: Restaurant
     ) {
 
-        val map = mapLibreMap ?: return
+        val map =
+            mapLibreMap
+                ?: return
 
-        // ---------------------------------------------------------
-        // DON'T CREATE IT TWICE
-        // ---------------------------------------------------------
 
-        if (nearbyRestaurantIndicators.containsKey(restaurant)) {
+        if (
+            nearbyRestaurantIndicators
+                .containsKey(restaurant)
+        ) {
             return
         }
 
-        // ---------------------------------------------------------
-        // FIND RESTAURANT MARKER
-        // ---------------------------------------------------------
 
         val marker =
             markerRestaurants.entries
@@ -899,6 +1311,7 @@ class MainActivity : AppCompatActivity() {
                     it.value == restaurant
                 }
                 ?.key
+
 
         if (marker == null) {
 
@@ -910,14 +1323,14 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        // ---------------------------------------------------------
-        // CREATE GLOW VIEW
-        // ---------------------------------------------------------
 
-        val indicator = View(this)
+        val indicator =
+            View(this)
 
-        // Small, clean halo
-        val size = 64
+
+        val size =
+            64
+
 
         indicator.layoutParams =
             ViewGroup.LayoutParams(
@@ -925,25 +1338,21 @@ class MainActivity : AppCompatActivity() {
                 size
             )
 
+
         indicator.background =
             createRestaurantGlow()
 
-        // ---------------------------------------------------------
-        // ADD TO MAP VIEW
-        // ---------------------------------------------------------
 
         mapView.addView(
             indicator,
             indicator.layoutParams
         )
 
+
         nearbyRestaurantIndicators[
             restaurant
         ] = indicator
 
-        // ---------------------------------------------------------
-        // INITIAL POSITION
-        // ---------------------------------------------------------
 
         indicator.post {
 
@@ -952,16 +1361,20 @@ class MainActivity : AppCompatActivity() {
                 indicator
             )
 
-            indicator.visibility = View.VISIBLE
 
-            // Start from normal size
-            indicator.scaleX = 0.75f
-            indicator.scaleY = 0.75f
-            indicator.alpha = 0.9f
+            indicator.visibility =
+                View.VISIBLE
 
-            // -----------------------------------------------------
-            // START CLEAN PULSE
-            // -----------------------------------------------------
+
+            indicator.scaleX =
+                0.75f
+
+            indicator.scaleY =
+                0.75f
+
+            indicator.alpha =
+                0.9f
+
 
             startRestaurantGlowAnimation(
                 restaurant,
@@ -971,9 +1384,9 @@ class MainActivity : AppCompatActivity() {
     }
 
 
-// =========================================================
-// RESTAURANT GLOW ANIMATION
-// =========================================================
+    // =========================================================
+    // RESTAURANT GLOW ANIMATION
+    // =========================================================
 
     private fun startRestaurantGlowAnimation(
         restaurant: Restaurant,
@@ -981,12 +1394,13 @@ class MainActivity : AppCompatActivity() {
     ) {
 
         if (
-            !nearbyRestaurantIndicators.containsKey(
+            nearbyRestaurantIndicators[
                 restaurant
-            )
+            ] != indicator
         ) {
             return
         }
+
 
         indicator.animate()
             .scaleX(1.15f)
@@ -996,12 +1410,13 @@ class MainActivity : AppCompatActivity() {
             .withEndAction {
 
                 if (
-                    !nearbyRestaurantIndicators.containsKey(
+                    nearbyRestaurantIndicators[
                         restaurant
-                    )
+                    ] != indicator
                 ) {
                     return@withEndAction
                 }
+
 
                 indicator.animate()
                     .scaleX(0.75f)
@@ -1021,18 +1436,18 @@ class MainActivity : AppCompatActivity() {
     }
 
 
-// =========================================================
-// CREATE RESTAURANT GLOW
-// =========================================================
+    // =========================================================
+    // CREATE RESTAURANT GLOW
+    // =========================================================
 
-    private fun createRestaurantGlow(): GradientDrawable {
+    private fun createRestaurantGlow():
+            GradientDrawable {
 
         return GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
 
             intArrayOf(
 
-                // Completely transparent center
                 Color.argb(
                     0,
                     255,
@@ -1040,12 +1455,11 @@ class MainActivity : AppCompatActivity() {
                     0
                 ),
 
-                // Soft red glow
                 Color.argb(
-                    35,
-                    255,
-                    0,
-                    0
+                    150,
+                    31,
+                    99,
+                    58
                 )
             )
         ).apply {
@@ -1053,7 +1467,7 @@ class MainActivity : AppCompatActivity() {
             shape =
                 GradientDrawable.OVAL
 
-            // Thin red outer ring
+
             setStroke(
                 3,
                 Color.argb(
@@ -1067,9 +1481,9 @@ class MainActivity : AppCompatActivity() {
     }
 
 
-// =========================================================
-// POSITION ONE RESTAURANT GLOW
-// =========================================================
+    // =========================================================
+    // POSITION ONE RESTAURANT GLOW
+    // =========================================================
 
     private fun updateSingleRestaurantProximityPosition(
         restaurant: Restaurant,
@@ -1080,6 +1494,7 @@ class MainActivity : AppCompatActivity() {
             mapLibreMap
                 ?: return
 
+
         val screenPoint =
             map.projection.toScreenLocation(
                 LatLng(
@@ -1088,57 +1503,24 @@ class MainActivity : AppCompatActivity() {
                 )
             )
 
-        // ---------------------------------------------------------
-        // MAP POSITION ON DEVICE SCREEN
-        // ---------------------------------------------------------
-
-        val mapLocation =
-            IntArray(2)
-
-        mapView.getLocationOnScreen(
-            mapLocation
-        )
-
-        // ---------------------------------------------------------
-        // MAIN LAYOUT POSITION ON DEVICE SCREEN
-        // ---------------------------------------------------------
-
-        val mainLocation =
-            IntArray(2)
-
-        findViewById<View>(
-            R.id.main
-        ).getLocationOnScreen(
-            mainLocation
-        )
-
-        // ---------------------------------------------------------
-        // CONVERT MAPLIBRE COORDINATES TO MAIN COORDINATES
-        // ---------------------------------------------------------
 
         indicator.post {
 
-            val x =
-                mapLocation[0] +
-                        screenPoint.x -
-                        mainLocation[0] -
+            indicator.x =
+                screenPoint.x -
                         indicator.width / 2f
 
-            val y =
-                mapLocation[1] +
-                        screenPoint.y -
-                        mainLocation[1] -
-                        indicator.height / 2f
 
-            indicator.x = x
-            indicator.y = y
+            indicator.y =
+                screenPoint.y -
+                        indicator.height / 2f
         }
     }
 
 
-// =========================================================
-// UPDATE ALL RESTAURANT GLOWS
-// =========================================================
+    // =========================================================
+    // UPDATE ALL RESTAURANT GLOWS
+    // =========================================================
 
     private fun updateRestaurantProximityPositions() {
 
@@ -1146,39 +1528,13 @@ class MainActivity : AppCompatActivity() {
             mapLibreMap
                 ?: return
 
+
         if (
             nearbyRestaurantIndicators.isEmpty()
         ) {
             return
         }
 
-        // ---------------------------------------------------------
-        // MAP POSITION
-        // ---------------------------------------------------------
-
-        val mapLocation =
-            IntArray(2)
-
-        mapView.getLocationOnScreen(
-            mapLocation
-        )
-
-        // ---------------------------------------------------------
-        // MAIN POSITION
-        // ---------------------------------------------------------
-
-        val mainLocation =
-            IntArray(2)
-
-        findViewById<View>(
-            R.id.main
-        ).getLocationOnScreen(
-            mainLocation
-        )
-
-        // ---------------------------------------------------------
-        // MOVE EVERY GLOW
-        // ---------------------------------------------------------
 
         for (
         (restaurant, indicator)
@@ -1193,30 +1549,25 @@ class MainActivity : AppCompatActivity() {
                     )
                 )
 
+
             indicator.post {
 
-                val x =
-                    mapLocation[0] +
-                            screenPoint.x -
-                            mainLocation[0] -
+                indicator.x =
+                    screenPoint.x -
                             indicator.width / 2f
 
-                val y =
-                    mapLocation[1] +
-                            screenPoint.y -
-                            mainLocation[1] -
-                            indicator.height / 2f
 
-                indicator.x = x
-                indicator.y = y
+                indicator.y =
+                    screenPoint.y -
+                            indicator.height / 2f
             }
         }
     }
 
 
-// =========================================================
-// HIDE RESTAURANT GLOW
-// =========================================================
+    // =========================================================
+    // HIDE RESTAURANT GLOW
+    // =========================================================
 
     private fun hideRestaurantProximity(
         restaurant: Restaurant
@@ -1226,15 +1577,13 @@ class MainActivity : AppCompatActivity() {
             nearbyRestaurantIndicators.remove(
                 restaurant
             )
+                ?: return
 
-        if (indicator == null) {
-            return
-        }
 
-        // Stop animation
-        indicator.animate().cancel()
+        indicator.animate()
+            .cancel()
 
-        // Fade out smoothly
+
         indicator.animate()
             .alpha(0f)
             .scaleX(0.6f)
@@ -1242,13 +1591,16 @@ class MainActivity : AppCompatActivity() {
             .setDuration(180)
             .withEndAction {
 
-                (indicator.parent as? ViewGroup)
-                    ?.removeView(
+                (
+                        indicator.parent
+                                as? ViewGroup
+                        )?.removeView(
                         indicator
                     )
             }
             .start()
     }
+
 
     // =========================================================
     // PERMISSION RESULT
@@ -1272,11 +1624,14 @@ class MainActivity : AppCompatActivity() {
             LOCATION_PERMISSION_REQUEST
         ) {
 
-            if (
-                grantResults.isNotEmpty() &&
-                grantResults[0] ==
-                PackageManager.PERMISSION_GRANTED
-            ) {
+            val granted =
+                grantResults.any {
+                    it ==
+                            PackageManager.PERMISSION_GRANTED
+                }
+
+
+            if (granted) {
 
                 startUserLocationTracking()
 
@@ -1312,6 +1667,8 @@ class MainActivity : AppCompatActivity() {
         )
 
 
+
+
         intent.putExtra(
             "restaurant_name",
             restaurant.name
@@ -1319,6 +1676,41 @@ class MainActivity : AppCompatActivity() {
 
 
         startActivity(intent)
+    }
+
+    // =========================================================
+// FOCUS MAP ON RESTAURANT
+// =========================================================
+
+    private fun focusRestaurantOnMap(restaurant: Restaurant) {
+
+        val map = mapLibreMap ?: return
+
+        val position = LatLng(
+            restaurant.latitude,
+            restaurant.longitude
+        )
+
+        selectedRestaurant = restaurant
+
+        map.animateCamera(
+            CameraUpdateFactory.newCameraPosition(
+                CameraPosition.Builder()
+                    .target(position)
+                    .zoom(16.5)
+                    .bearing(0.0)
+                    .tilt(0.0)
+                    .build()
+            ),
+            800
+        )
+
+        showRestaurantPreview(restaurant)
+
+        Log.d(
+            "FoodEaseSearch",
+            "Focused map on: ${restaurant.name}"
+        )
     }
 
 
@@ -1368,11 +1760,8 @@ class MainActivity : AppCompatActivity() {
                                 ?: emptyList()
 
 
-                        Log.d(
-                            "FoodEase",
-                            "Restaurants received: " +
-                                    restaurants.size
-                        )
+                        allRestaurants =
+                            restaurants
 
 
                         restaurantAdapter
@@ -1385,12 +1774,6 @@ class MainActivity : AppCompatActivity() {
                             restaurants
                         )
 
-
-                        // -------------------------------------------------
-                        // IMPORTANT
-                        // We already have user location?
-                        // Check proximity immediately.
-                        // -------------------------------------------------
 
                         val latitude =
                             userLatitude
@@ -1438,36 +1821,26 @@ class MainActivity : AppCompatActivity() {
 
         val map =
             mapLibreMap
+                ?: return
 
 
-        if (map == null) {
-
-            Log.e(
-                "FoodEaseMap",
-                "Map is null!"
-            )
-
-            return
-        }
-
-
-        Log.d(
-            "FoodEaseMap",
-            "Adding ${restaurants.size} markers"
-        )
-
-
-        // -----------------------------------------------------
-        // REMOVE OLD GLOW VIEWS
-        // -----------------------------------------------------
+        // =====================================================
+        // REMOVE OLD GLOWS
+        // =====================================================
 
         for (
         indicator
         in nearbyRestaurantIndicators.values
         ) {
 
-            (indicator.parent as? ViewGroup)
-                ?.removeView(
+            indicator.animate()
+                .cancel()
+
+
+            (
+                    indicator.parent
+                            as? ViewGroup
+                    )?.removeView(
                     indicator
                 )
         }
@@ -1476,21 +1849,26 @@ class MainActivity : AppCompatActivity() {
         nearbyRestaurantIndicators.clear()
 
 
-        // -----------------------------------------------------
-        // CLEAR MARKER MAPPING
-        // -----------------------------------------------------
+        // =====================================================
+        // REMOVE OLD MARKERS
+        // =====================================================
+
+        map.clear()
+
 
         markerRestaurants.clear()
 
 
-        // -----------------------------------------------------
-        // ADD MARKERS
-        // -----------------------------------------------------
+        // =====================================================
+        // IMPORTANT:
+        // map.clear() removes route layers too.
+        //
+        // Restaurants are loaded before navigation normally,
+        // but if this function is called again, restore route.
+        // =====================================================
 
-        for (
-        restaurant
-        in restaurants
-        ) {
+
+        for (restaurant in restaurants) {
 
             try {
 
@@ -1523,13 +1901,6 @@ class MainActivity : AppCompatActivity() {
                     ] = restaurant
                 }
 
-
-                Log.d(
-                    "FoodEaseMap",
-                    "Marker added: " +
-                            restaurant.name
-                )
-
             } catch (e: Exception) {
 
                 Log.e(
@@ -1539,6 +1910,18 @@ class MainActivity : AppCompatActivity() {
                     e
                 )
             }
+        }
+
+
+        // Restore route if navigation is active
+        if (
+            isWalkingNavigation &&
+            navigationRouteCoordinates.isNotEmpty()
+        ) {
+
+            drawRouteOnMap(
+                navigationRouteCoordinates
+            )
         }
     }
 
@@ -1551,21 +1934,16 @@ class MainActivity : AppCompatActivity() {
         restaurant: Restaurant
     ) {
 
-        selectedRestaurant =
-            restaurant
-
+        selectedRestaurant = restaurant
 
         tvPreviewRestaurantName.text =
             restaurant.name
 
-
         tvPreviewRestaurantAddress.text =
             restaurant.address
 
-
         tvPreviewRestaurantRating.text =
             "⭐ ${restaurant.rating}"
-
 
         // =====================================================
         // IMAGE
@@ -1574,18 +1952,15 @@ class MainActivity : AppCompatActivity() {
         val imageId =
             restaurant.image?.id
 
-
         if (imageId != null) {
 
             val imageUrl =
                 "${ApiClient.BASE_URL}" +
                         "images/$imageId/data"
 
-
             ivPreviewRestaurantImage.load(
                 imageUrl
             ) {
-
                 placeholder(
                     R.drawable.ic_launcher_background
                 )
@@ -1597,24 +1972,17 @@ class MainActivity : AppCompatActivity() {
 
         } else {
 
-            ivPreviewRestaurantImage
-                .setImageResource(
-                    R.drawable.ic_launcher_background
-                )
+            ivPreviewRestaurantImage.setImageResource(
+                R.drawable.ic_launcher_background
+            )
         }
 
-
         // =====================================================
-        // SHOW CARD
+        // SHOW PREVIEW
         // =====================================================
 
         restaurantPreviewCard.visibility =
             View.VISIBLE
-
-
-        // =====================================================
-        // POSITION CARD
-        // =====================================================
 
         positionPreviewNearRestaurant(
             restaurant
@@ -1629,11 +1997,6 @@ class MainActivity : AppCompatActivity() {
     private fun positionPreviewNearRestaurant(
         restaurant: Restaurant
     ) {
-
-        val map =
-            mapLibreMap
-                ?: return
-
 
         restaurantPreviewCard.post {
 
@@ -1673,7 +2036,7 @@ class MainActivity : AppCompatActivity() {
 
 
     // =========================================================
-    // ACTUAL PREVIEW POSITION CALCULATION
+    // POSITION PREVIEW CARD
     // =========================================================
 
     private fun positionPreviewCard(
@@ -1694,10 +2057,6 @@ class MainActivity : AppCompatActivity() {
             )
 
 
-        // =====================================================
-        // MAP LOCATION ON SCREEN
-        // =====================================================
-
         val mapLocation =
             IntArray(2)
 
@@ -1705,10 +2064,6 @@ class MainActivity : AppCompatActivity() {
             mapLocation
         )
 
-
-        // =====================================================
-        // MAIN LOCATION ON SCREEN
-        // =====================================================
 
         val mainLocation =
             IntArray(2)
@@ -1719,10 +2074,6 @@ class MainActivity : AppCompatActivity() {
             mainLocation
         )
 
-
-        // =====================================================
-        // RESTAURANT POSITION RELATIVE TO MAIN
-        // =====================================================
 
         val restaurantX =
             mapLocation[0] +
@@ -1736,11 +2087,6 @@ class MainActivity : AppCompatActivity() {
                     mainLocation[1]
 
 
-        // =====================================================
-        // DEFAULT CARD POSITION
-        // ABOVE RESTAURANT
-        // =====================================================
-
         var x =
             restaurantX -
                     restaurantPreviewCard.width / 2f
@@ -1751,10 +2097,6 @@ class MainActivity : AppCompatActivity() {
                     restaurantPreviewCard.height -
                     30f
 
-
-        // =====================================================
-        // SCREEN LIMITS
-        // =====================================================
 
         val screenWidth =
             findViewById<View>(
@@ -1772,10 +2114,11 @@ class MainActivity : AppCompatActivity() {
             12f
 
 
-        // Keep horizontally inside screen
+        // =====================================================
+        // HORIZONTAL LIMITS
+        // =====================================================
 
         if (x < margin) {
-
             x = margin
         }
 
@@ -1795,7 +2138,6 @@ class MainActivity : AppCompatActivity() {
 
         // =====================================================
         // IF TOO HIGH
-        // PUT BELOW RESTAURANT
         // =====================================================
 
         if (y < 95f) {
@@ -1807,7 +2149,7 @@ class MainActivity : AppCompatActivity() {
 
 
         // =====================================================
-        // AVOID GREEN USER DOT
+        // AVOID USER DOT
         // =====================================================
 
         val userLat =
@@ -1845,8 +2187,6 @@ class MainActivity : AppCompatActivity() {
                         mainLocation[1]
 
 
-            // Green dot rectangle
-
             val userLeft =
                 userX -
                         userLocationPulse.width / 2f -
@@ -1871,20 +2211,15 @@ class MainActivity : AppCompatActivity() {
                         20f
 
 
-            // Preview card rectangle
-
             val cardLeft =
                 x
-
 
             val cardRight =
                 x +
                         restaurantPreviewCard.width
 
-
             val cardTop =
                 y
-
 
             val cardBottom =
                 y +
@@ -1899,8 +2234,6 @@ class MainActivity : AppCompatActivity() {
 
 
             if (overlapsUserDot) {
-
-                // Try placing card underneath restaurant
 
                 val belowY =
                     restaurantY +
@@ -1917,8 +2250,6 @@ class MainActivity : AppCompatActivity() {
                         belowY
 
                 } else {
-
-                    // Otherwise place it to the side
 
                     val rightX =
                         restaurantX +
@@ -1945,10 +2276,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-
-        // =====================================================
-        // APPLY
-        // =====================================================
 
         restaurantPreviewCard.translationX =
             x
@@ -2029,8 +2356,23 @@ class MainActivity : AppCompatActivity() {
                 )
 
 
+            val displayUsername =
+                if (
+                    username != null &&
+                    username.length > 8
+                ) {
+
+                    username.take(5) +
+                            "..."
+
+                } else {
+
+                    username
+                }
+
+
             tvUsername.text =
-                username
+                displayUsername
 
 
             userProfile.visibility =
@@ -2083,7 +2425,703 @@ class MainActivity : AppCompatActivity() {
 
 
     // =========================================================
-    // MAP LIFECYCLE
+    // WALKING ROUTE
+    // =========================================================
+
+    private fun drawWalkingRoute(
+        restaurant: Restaurant
+    ) {
+
+        val userLat =
+            userLatitude
+
+        val userLon =
+            userLongitude
+
+
+        if (
+            userLat == null ||
+            userLon == null
+        ) {
+
+            Log.e(
+                "FoodEaseRoute",
+                "User location unavailable"
+            )
+
+            return
+        }
+
+
+        val coordinates =
+            "$userLon,$userLat;" +
+                    "${restaurant.longitude}," +
+                    "${restaurant.latitude}"
+
+
+        Log.d(
+            "FoodEaseRoute",
+            "Requesting walking route: $coordinates"
+        )
+
+
+        RoutingApiClient.api
+            .getWalkingRoute(
+                coordinates
+            )
+            .enqueue(
+                object :
+                    Callback<OsrmRouteResponse> {
+
+                    override fun onResponse(
+                        call: Call<OsrmRouteResponse>,
+                        response: Response<OsrmRouteResponse>
+                    ) {
+
+                        if (!response.isSuccessful) {
+
+                            Log.e(
+                                "FoodEaseRoute",
+                                "HTTP ${response.code()}"
+                            )
+
+                            return
+                        }
+
+
+                        val routeResponse =
+                            response.body()
+
+
+                        if (routeResponse == null) {
+
+                            Log.e(
+                                "FoodEaseRoute",
+                                "Empty route response"
+                            )
+
+                            return
+                        }
+
+
+                        if (
+                            routeResponse.code !=
+                            "Ok"
+                        ) {
+
+                            Log.e(
+                                "FoodEaseRoute",
+                                "OSRM returned " +
+                                        routeResponse.code
+                            )
+
+                            return
+                        }
+
+
+                        if (
+                            routeResponse.routes.isEmpty()
+                        ) {
+
+                            Log.e(
+                                "FoodEaseRoute",
+                                "No routes found"
+                            )
+
+                            return
+                        }
+
+
+                        val coordinatesList =
+                            routeResponse
+                                .routes[0]
+                                .geometry
+                                .coordinates
+
+
+
+                        if (
+                            coordinatesList.isEmpty()
+                        ) {
+
+                            Log.e(
+                                "FoodEaseRoute",
+                                "Route has no coordinates"
+                            )
+
+                            return
+                        }
+
+
+                        navigationRouteCoordinates =
+                            coordinatesList
+
+
+                        lastRerouteLocation =
+                            Location(
+                                "route"
+                            ).apply {
+
+                                latitude =
+                                    userLat
+
+                                longitude =
+                                    userLon
+                            }
+
+
+                        drawRouteOnMap(
+                            coordinatesList
+                        )
+
+
+                        Log.d(
+                            "FoodEaseRoute",
+                            "Route drawn: " +
+                                    coordinatesList.size +
+                                    " points"
+                        )
+                    }
+
+
+                    override fun onFailure(
+                        call: Call<OsrmRouteResponse>,
+                        t: Throwable
+                    ) {
+
+                        Log.e(
+                            "FoodEaseRoute",
+                            "Routing failed",
+                            t
+                        )
+                    }
+                }
+            )
+    }
+
+
+    // =========================================================
+    // DRAW ROUTE ON MAP
+    // =========================================================
+
+    private fun drawRouteOnMap(
+        coordinates: List<List<Double>>
+    ) {
+
+        val map =
+            mapLibreMap
+                ?: return
+
+
+        val style =
+            map.style
+                ?: return
+
+
+        if (coordinates.isEmpty()) {
+            return
+        }
+
+
+        val points =
+            coordinates.mapNotNull {
+
+                if (it.size < 2) {
+                    null
+                } else {
+
+                    Point.fromLngLat(
+                        it[0],
+                        it[1]
+                    )
+                }
+            }
+
+
+        if (points.isEmpty()) {
+            return
+        }
+
+
+        val lineString =
+            LineString.fromLngLats(
+                points
+            )
+
+
+        val feature =
+            Feature.fromGeometry(
+                lineString
+            )
+
+
+        // =====================================================
+        // REMOVE OLD ROUTE
+        // =====================================================
+
+        try {
+
+            style.removeLayer(
+                "walking-route-layer"
+            )
+
+        } catch (_: Exception) {
+        }
+
+
+        try {
+
+            style.removeSource(
+                "walking-route-source"
+            )
+
+        } catch (_: Exception) {
+        }
+
+
+        walkingRouteLayer =
+            null
+
+        walkingRouteSource =
+            null
+
+
+        // =====================================================
+        // SOURCE
+        // =====================================================
+
+        val source =
+            GeoJsonSource(
+                "walking-route-source",
+                feature
+            )
+
+
+        walkingRouteSource =
+            source
+
+
+        style.addSource(
+            source
+        )
+
+
+        // =====================================================
+        // LAYER
+        // =====================================================
+
+        val layer =
+            LineLayer(
+                "walking-route-layer",
+                "walking-route-source"
+            )
+
+
+        layer.setProperties(
+
+            lineColor(
+                Color.rgb(
+                    0,
+                    150,
+                    255
+                )
+            ),
+
+            lineWidth(
+                6f
+            ),
+
+            lineOpacity(
+                0.9f
+            )
+        )
+
+
+        walkingRouteLayer =
+            layer
+
+
+        style.addLayer(
+            layer
+        )
+    }
+
+
+    // =========================================================
+    // CLEAR WALKING ROUTE
+    // =========================================================
+
+    private fun clearWalkingRoute() {
+
+        val map =
+            mapLibreMap
+                ?: return
+
+
+        val style =
+            map.style
+                ?: return
+
+
+        try {
+
+            style.removeLayer(
+                "walking-route-layer"
+            )
+
+        } catch (_: Exception) {
+        }
+
+
+        try {
+
+            style.removeSource(
+                "walking-route-source"
+            )
+
+        } catch (_: Exception) {
+        }
+
+
+        walkingRouteLayer =
+            null
+
+        walkingRouteSource =
+            null
+
+        navigationRouteCoordinates =
+            emptyList()
+    }
+
+
+    // =========================================================
+    // GET NEARBY RESTAURANTS
+    // =========================================================
+
+    private fun getNearbyRestaurants(): List<Restaurant> {
+
+        if (!::restaurantAdapter.isInitialized) {
+            return emptyList()
+        }
+
+
+        val userLat =
+            userLatitude
+                ?: return emptyList()
+
+
+        val userLon =
+            userLongitude
+                ?: return emptyList()
+
+
+        val radiusMeters =
+            getRestaurantProximityMeters()
+
+
+        return restaurantAdapter
+            .getRestaurants()
+            .filter { restaurant ->
+
+                val distance =
+                    FloatArray(1)
+
+
+                Location.distanceBetween(
+                    userLat,
+                    userLon,
+                    restaurant.latitude,
+                    restaurant.longitude,
+                    distance
+                )
+
+
+                distance[0] <=
+                        radiusMeters
+            }
+    }
+
+
+    // =========================================================
+    // START WALKING NAVIGATION
+    // =========================================================
+
+    private fun startWalkingNavigation(restaurant: Restaurant) {
+        val userLat = userLatitude
+        val userLon = userLongitude
+
+        if (userLat == null || userLon == null) {
+            Log.e("FoodEaseNavigation", "Location unavailable")
+            return
+        }
+
+        navigationRestaurant = restaurant
+        isWalkingNavigation = true
+
+        selectedRestaurant = null
+
+        // Hide normal FoodEase interface
+        navbar.visibility = View.GONE
+        searchCard.visibility = View.GONE
+        locationBadge.visibility = View.GONE
+        restaurantBottomSheet.visibility = View.GONE
+        restaurantPreviewCard.visibility = View.GONE
+
+        // Show navigation interface
+        navigationPanel.visibility = View.VISIBLE
+
+        tvNavigationRestaurant.text = restaurant.name
+        tvNavigationInfo.text = "Calculating route..."
+
+        lastNavigationBearing = 0.0
+        lastRerouteLocation = null
+        navigationRouteCoordinates = emptyList()
+
+        drawWalkingRoute(restaurant)
+
+        moveCameraIntoNavigationMode(
+            userLat,
+            userLon
+        )
+
+        Log.d(
+            "FoodEaseNavigation",
+            "Navigation started: ${restaurant.name}"
+        )
+    }
+
+
+    // =========================================================
+    // NAVIGATION CAMERA
+    // =========================================================
+
+    private fun moveCameraIntoNavigationMode(
+        latitude: Double,
+        longitude: Double
+    ) {
+
+        val map =
+            mapLibreMap
+                ?: return
+
+
+        val position =
+            CameraPosition.Builder()
+                .target(
+                    LatLng(
+                        latitude,
+                        longitude
+                    )
+                )
+                .zoom(17.5)
+                .bearing(
+                    lastNavigationBearing
+                )
+                .tilt(35.0)
+                .build()
+
+
+        map.animateCamera(
+            CameraUpdateFactory
+                .newCameraPosition(
+                    position
+                ),
+            800
+        )
+    }
+
+
+    // =========================================================
+    // FOLLOW USER DURING NAVIGATION
+    // =========================================================
+
+    private fun moveCameraDuringNavigation(
+        location: Location
+    ) {
+
+        val map =
+            mapLibreMap
+                ?: return
+
+
+        if (!isWalkingNavigation) {
+            return
+        }
+
+
+        val position =
+            CameraPosition.Builder()
+                .target(
+                    LatLng(
+                        location.latitude,
+                        location.longitude
+                    )
+                )
+                .zoom(17.5)
+                .bearing(
+                    lastNavigationBearing
+                )
+                .tilt(35.0)
+                .build()
+
+
+        map.animateCamera(
+            CameraUpdateFactory
+                .newCameraPosition(
+                    position
+                ),
+            500
+        )
+    }
+
+
+    // =========================================================
+    // NAVIGATION BEARING
+    // =========================================================
+
+    private fun updateNavigationBearing(
+        location: Location
+    ) {
+
+        if (
+            location.hasBearing() &&
+            location.speed > 0.5f
+        ) {
+
+            lastNavigationBearing =
+                location.bearing.toDouble()
+        }
+    }
+
+
+    // =========================================================
+    // SHOULD REROUTE
+    // =========================================================
+
+    private fun shouldReroute(
+        location: Location
+    ): Boolean {
+
+        if (!isWalkingNavigation) {
+            return false
+        }
+
+
+        val previous =
+            lastRerouteLocation
+                ?: return true
+
+
+        val distance =
+            previous.distanceTo(
+                location
+            )
+
+
+        return distance >=
+                REROUTE_DISTANCE_METERS
+    }
+
+
+    // =========================================================
+    // CHECK ARRIVAL
+    // =========================================================
+
+    private fun checkNavigationArrival(
+        location: Location
+    ) {
+
+        val restaurant =
+            navigationRestaurant
+                ?: return
+
+
+        val distance =
+            FloatArray(1)
+
+
+        Location.distanceBetween(
+            location.latitude,
+            location.longitude,
+            restaurant.latitude,
+            restaurant.longitude,
+            distance
+        )
+
+
+        val distanceMeters =
+            distance[0]
+
+
+        Log.d(
+            "FoodEaseNavigation",
+            "Distance to restaurant: " +
+                    "${distanceMeters.toInt()}m"
+        )
+
+
+        if (
+            distanceMeters <=
+            ARRIVAL_DISTANCE_METERS
+        ) {
+
+            finishWalkingNavigation()
+        }
+    }
+
+
+    // =========================================================
+    // FINISH NAVIGATION
+    // =========================================================
+
+    private fun finishWalkingNavigation() {
+        Log.d("FoodEaseNavigation", "Navigation ended")
+
+        isWalkingNavigation = false
+
+        // Hide Google Maps-style navigation guide
+        navigationPanel.visibility = View.GONE
+
+        // Clear navigation state
+        navigationRestaurant = null
+        lastRerouteLocation = null
+        navigationRouteCoordinates = emptyList()
+
+        // Remove walking route from map
+        clearWalkingRoute()
+
+        // Restore normal FoodEase UI
+        navbar.visibility = View.VISIBLE
+        searchCard.visibility = View.VISIBLE
+        locationBadge.visibility = View.VISIBLE
+        restaurantBottomSheet.visibility = View.VISIBLE
+
+        // Return camera to normal map mode
+        val map = mapLibreMap
+
+        if (map != null) {
+            map.animateCamera(
+                CameraUpdateFactory.newCameraPosition(
+                    CameraPosition.Builder()
+                        .target(
+                            LatLng(
+                                userLatitude ?: 5.4141,
+                                userLongitude ?: 100.3288
+                            )
+                        )
+                        .zoom(15.0)
+                        .bearing(0.0)
+                        .tilt(0.0)
+                        .build()
+                ),
+                800
+            )
+        }
+    }
+
+
+    // =========================================================
+    // LIFECYCLE
     // =========================================================
 
     override fun onStart() {
@@ -2094,44 +3132,55 @@ class MainActivity : AppCompatActivity() {
     }
 
 
-
     override fun onResume() {
 
         super.onResume()
 
         mapView.onResume()
 
-        val latitude = userLatitude
-        val longitude = userLongitude
+
+        updateNavbar()
+
+
+        val latitude =
+            userLatitude
+
+        val longitude =
+            userLongitude
+
 
         if (
             latitude != null &&
             longitude != null
         ) {
 
-            // Restore green dot
             updateUserLocationMarker(
                 latitude,
                 longitude
             )
 
-            // Re-check restaurant radius
+
             checkNearbyRestaurants(
                 latitude,
                 longitude
             )
-
-            // Restart green pulse animation
-            val pulseAnimation =
-                AnimationUtils.loadAnimation(
-                    this,
-                    R.anim.user_location_pulse
-                )
-
-            userLocationRing.startAnimation(
-                pulseAnimation
-            )
         }
+
+
+        // =====================================================
+        // USER PULSE
+        // =====================================================
+
+        val pulseAnimation =
+            AnimationUtils.loadAnimation(
+                this,
+                R.anim.user_location_pulse
+            )
+
+
+        userLocationRing.startAnimation(
+            pulseAnimation
+        )
     }
 
 
@@ -2155,6 +3204,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
 
+        // =====================================================
+        // STOP GLOW ANIMATIONS
+        // =====================================================
+
         for (
         indicator
         in nearbyRestaurantIndicators.values
@@ -2168,12 +3221,32 @@ class MainActivity : AppCompatActivity() {
         nearbyRestaurantIndicators.clear()
 
 
-        locationManager.removeUpdates(
-            userLocationListener
-        )
+        // =====================================================
+        // STOP LOCATION
+        // =====================================================
 
+        try {
+
+            locationManager.removeUpdates(
+                userLocationListener
+            )
+
+        } catch (e: Exception) {
+
+            Log.e(
+                "FoodEaseLocation",
+                "Failed to remove location updates",
+                e
+            )
+        }
+
+
+        // =====================================================
+        // DESTROY MAP
+        // =====================================================
 
         mapView.onDestroy()
+
 
         super.onDestroy()
     }
@@ -2186,382 +3259,5 @@ class MainActivity : AppCompatActivity() {
         mapView.onLowMemory()
     }
 
-    private fun drawWalkingRoute(
-        restaurant: Restaurant
-    ) {
 
-        val userLat =
-            userLatitude
-
-        val userLon =
-            userLongitude
-
-        if (userLat == null || userLon == null) {
-
-            Log.e(
-                "FoodEaseRoute",
-                "User location not available"
-            )
-
-            return
-        }
-
-        Log.d(
-            "FoodEaseRoute",
-            "Walking route requested"
-        )
-
-        Log.d(
-            "FoodEaseRoute",
-            "From: $userLon, $userLat"
-        )
-
-        Log.d(
-            "FoodEaseRoute",
-            "To: ${restaurant.longitude}, ${restaurant.latitude}"
-        )
-
-
-        // =========================================================
-        // OSRM COORDINATES
-        // =========================================================
-
-        val coordinates =
-            "$userLon,$userLat;${restaurant.longitude},${restaurant.latitude}"
-
-
-        // =========================================================
-        // REQUEST WALKING ROUTE
-        // =========================================================
-
-        RoutingApiClient.api
-            .getWalkingRoute(
-                coordinates
-            )
-            .enqueue(
-                object : Callback<OsrmRouteResponse> {
-
-                    override fun onResponse(
-                        call: Call<OsrmRouteResponse>,
-                        response: Response<OsrmRouteResponse>
-                    ) {
-
-                        Log.d(
-                            "FoodEaseRoute",
-                            "OSRM HTTP ${response.code()}"
-                        )
-
-
-                        if (!response.isSuccessful) {
-
-                            Log.e(
-                                "FoodEaseRoute",
-                                "Routing request failed: " +
-                                        response.code()
-                            )
-
-                            return
-                        }
-
-
-                        val routeResponse =
-                            response.body()
-
-
-                        if (
-                            routeResponse == null ||
-                            routeResponse.routes.isEmpty()
-                        ) {
-
-                            Log.e(
-                                "FoodEaseRoute",
-                                "No route found"
-                            )
-
-                            return
-                        }
-
-
-                        if (
-                            routeResponse.code !=
-                            "Ok"
-                        ) {
-
-                            Log.e(
-                                "FoodEaseRoute",
-                                "OSRM returned: " +
-                                        routeResponse.code
-                            )
-
-                            return
-                        }
-
-
-                        val coordinatesList =
-                            routeResponse
-                                .routes[0]
-                                .geometry
-                                .coordinates
-
-
-                        Log.d(
-                            "FoodEaseRoute",
-                            "Route points: " +
-                                    coordinatesList.size
-                        )
-
-
-                        drawRouteOnMap(
-                            coordinatesList
-                        )
-                    }
-
-
-                    override fun onFailure(
-                        call: Call<OsrmRouteResponse>,
-                        t: Throwable
-                    ) {
-
-                        Log.e(
-                            "FoodEaseRoute",
-                            "Routing request failed",
-                            t
-                        )
-                    }
-                }
-            )
-    }
-
-    private fun drawRouteOnMap(
-        coordinates: List<List<Double>>
-    ) {
-
-        val map =
-            mapLibreMap
-                ?: return
-
-
-        if (coordinates.isEmpty()) {
-            return
-        }
-
-
-        // =========================================================
-        // CONVERT OSRM COORDINATES TO MAPLIBRE POINTS
-        // =========================================================
-
-        val points =
-            coordinates.map {
-
-                Point.fromLngLat(
-                    it[0], // longitude
-                    it[1]  // latitude
-                )
-            }
-
-
-        val lineString =
-            LineString.fromLngLats(
-                points
-            )
-
-
-        val feature =
-            Feature.fromGeometry(
-                lineString
-            )
-
-
-        // =========================================================
-        // REMOVE OLD ROUTE
-        // =========================================================
-
-        walkingRouteLayer?.let {
-
-            map.style?.removeLayer(
-                it
-            )
-        }
-
-
-        walkingRouteSource?.let {
-
-            map.style?.removeSource(
-                it
-            )
-        }
-
-
-        // =========================================================
-        // ADD NEW ROUTE SOURCE
-        // =========================================================
-
-        val source =
-            GeoJsonSource(
-                "walking-route-source",
-                feature
-            )
-
-
-        walkingRouteSource =
-            source
-
-
-        map.style?.addSource(
-            source
-        )
-
-
-        // =========================================================
-        // ADD ROUTE LINE
-        // =========================================================
-
-        val layer =
-            LineLayer(
-                "walking-route-layer",
-                "walking-route-source"
-            )
-
-
-        layer.setProperties(
-            lineColor(
-                Color.rgb(
-                    0,
-                    150,
-                    255
-                )
-            ),
-
-            lineWidth(
-                6f
-            ),
-
-            lineOpacity(
-                0.9f
-            )
-        )
-
-
-        walkingRouteLayer =
-            layer
-
-
-        map.style?.addLayer(
-            layer
-        )
-
-
-        Log.d(
-            "FoodEaseRoute",
-            "Walking route drawn"
-        )
-    }
-
-    private fun setupPremiumFoodEaseUi() {
-
-        val searchCard = findViewById<View>(R.id.searchCard)
-        val filter = findViewById<View>(R.id.btnFilter)
-        val recenter = findViewById<View>(R.id.btnRecenter)
-        val locationBadge = findViewById<View>(R.id.locationBadge)
-
-        fun press(view: View) {
-            view.animate()
-                .scaleX(0.96f)
-                .scaleY(0.96f)
-                .setDuration(70)
-                .withEndAction {
-                    view.animate()
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .setDuration(100)
-                        .start()
-                }
-                .start()
-        }
-
-        searchCard.setOnClickListener {
-            press(searchCard)
-
-            // Launch your existing search screen here if you have one.
-            // Example:
-            // startActivity(Intent(this, SearchActivity::class.java))
-        }
-
-        filter.setOnClickListener {
-            press(filter)
-
-            // Connect this to your existing filter logic.
-        }
-
-        locationBadge.setOnClickListener {
-            press(locationBadge)
-            recenterOnUserLocation()
-        }
-
-        recenter.setOnClickListener {
-            press(recenter)
-            recenterOnUserLocation()
-        }
-
-        val chips = listOf(
-            findViewById<MaterialButton>(R.id.chipAll),
-            findViewById<MaterialButton>(R.id.chipBurgers),
-            findViewById<MaterialButton>(R.id.chipChicken),
-            findViewById<MaterialButton>(R.id.chipRice),
-            findViewById<MaterialButton>(R.id.chipDrinks)
-        )
-
-        chips.forEachIndexed { index, chip ->
-
-            chip.setOnClickListener {
-
-                chips.forEachIndexed { i, other ->
-
-                    if (i == index) {
-
-                        other.backgroundTintList =
-                            ColorStateList.valueOf(
-                                ContextCompat.getColor(
-                                    this,
-                                    R.color.fe_green_800
-                                )
-                            )
-
-                        other.setTextColor(
-                            ContextCompat.getColor(
-                                this,
-                                android.R.color.white
-                            )
-                        )
-
-                    } else {
-
-                        other.backgroundTintList =
-                            ColorStateList.valueOf(
-                                ContextCompat.getColor(
-                                    this,
-                                    R.color.fe_chip
-                                )
-                            )
-
-                        other.setTextColor(
-                            ContextCompat.getColor(
-                                this,
-                                R.color.fe_text_secondary
-                            )
-                        )
-                    }
-                }
-
-                /*
-                 * Connect your existing RestaurantAdapter filtering
-                 * method here.
-                 *
-                 * Example:
-                 *
-                 * restaurantAdapter.filterByCategory("Burgers")
-                 */
-            }
-        }
-    }
 }

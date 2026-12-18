@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
+    android:background="#F4F8F3"
     android:fillViewport="true">
 
     <LinearLayout
@@ -10,133 +14,303 @@
         android:orientation="vertical"
         android:padding="24dp">
 
+        <!-- ========================= -->
+        <!-- HEADER -->
+        <!-- ========================= -->
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Add Restaurant"
-            android:textColor="#222222"
-            android:textSize="22sp"
+            android:textColor="#1F2D23"
+            android:textSize="27sp"
             android:textStyle="bold" />
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Create a restaurant and assign an administrator."
-            android:textColor="#777777"
-            android:textSize="13sp" />
-
-        <!-- Restaurant Image -->
-
-        <ImageView
-            android:id="@+id/ivRestaurantImage"
             android:layout_width="match_parent"
-            android:layout_height="160dp"
-            android:layout_marginTop="20dp"
-            android:background="#EEEEEE"
-            android:contentDescription="Restaurant image"
-            android:scaleType="centerCrop"
-            android:src="@android:drawable/ic_menu_gallery" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="Create a restaurant and assign an administrator."
+            android:textColor="#718074"
+            android:textSize="14sp" />
 
-        <Button
+
+        <!-- ========================= -->
+        <!-- RESTAURANT IMAGE CARD -->
+        <!-- ========================= -->
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:layout_marginTop="22dp"
+            android:elevation="3dp"
+            app:cardBackgroundColor="#E6F3E5"
+            app:cardCornerRadius="22dp">
+
+            <ImageView
+                android:id="@+id/ivRestaurantImage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#E6F3E5"
+                android:contentDescription="Restaurant image"
+                android:scaleType="centerCrop"
+                android:src="@android:drawable/ic_menu_gallery" />
+
+        </androidx.cardview.widget.CardView>
+
+
+        <!-- Choose Image -->
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnChooseImage"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Choose Restaurant Image" />
-
-        <!-- Restaurant Name -->
-
-        <EditText
-            android:id="@+id/etRestaurantName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:hint="Restaurant Name"
-            android:inputType="textCapWords" />
-
-        <!-- Address -->
-
-        <EditText
-            android:id="@+id/etRestaurantAddress"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="Address"
-            android:inputType="textCapSentences"
-            android:minLines="2"
-            android:gravity="top" />
-
-        <!-- Latitude -->
-
-        <EditText
-            android:id="@+id/etLatitude"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="Latitude"
-            android:inputType="numberDecimal|numberSigned" />
-
-        <!-- Longitude -->
-
-        <EditText
-            android:id="@+id/etLongitude"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="Longitude"
-            android:inputType="numberDecimal|numberSigned" />
-
-        <!-- Price Range -->
-
-        <EditText
-            android:id="@+id/etPriceRange"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="Price Range (e.g. RM10 - RM30)"
-            android:inputType="text" />
-
-        <!-- Assign Admin -->
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Assign Admin"
-            android:textColor="#333333"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <Spinner
-            android:id="@+id/spinnerAdmins"
-            android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:layout_marginTop="4dp" />
+            android:layout_marginTop="10dp"
+            android:text="Choose Restaurant Image"
+            android:textAllCaps="false"
+            android:textColor="#245C36"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:backgroundTint="#E6F3E5"
+            app:cornerRadius="15dp"
+            app:strokeColor="#B8DDBA"
+            app:strokeWidth="1dp" />
 
-        <!-- Buttons -->
 
-        <LinearLayout
+        <!-- ========================= -->
+        <!-- FORM CARD -->
+        <!-- ========================= -->
+
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:gravity="end"
-            android:orientation="horizontal">
+            android:elevation="3dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="22dp">
 
-            <Button
-                android:id="@+id/btnCancel"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Cancel" />
+                android:orientation="vertical"
+                android:padding="20dp">
 
-            <Button
-                android:id="@+id/btnCreateRestaurant"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="Create Restaurant" />
 
-        </LinearLayout>
+                <!-- Restaurant Name -->
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/restaurantNameLayout"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Restaurant Name"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp"
+                    app:boxStrokeColor="#4CAF50">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etRestaurantName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textCapWords"
+                        android:paddingTop="13dp"
+                        android:paddingBottom="13dp" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+
+                <!-- Address -->
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/addressLayout"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:hint="Restaurant Address"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp"
+                    app:boxStrokeColor="#4CAF50">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etRestaurantAddress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top"
+                        android:inputType="textCapSentences|textMultiLine"
+                        android:minLines="2"
+                        android:paddingTop="13dp"
+                        android:paddingBottom="13dp" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+
+                <!-- Location Label -->
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="Location"
+                    android:textColor="#245C36"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+
+                <!-- Latitude -->
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/latitudeLayout"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:hint="Latitude"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp"
+                    app:boxStrokeColor="#4CAF50">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etLatitude"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal|numberSigned"
+                        android:paddingTop="13dp"
+                        android:paddingBottom="13dp" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+
+                <!-- Longitude -->
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/longitudeLayout"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:hint="Longitude"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp"
+                    app:boxStrokeColor="#4CAF50">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etLongitude"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal|numberSigned"
+                        android:paddingTop="13dp"
+                        android:paddingBottom="13dp" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+
+                <!-- Price Range -->
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/priceRangeLayout"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:hint="Price Range  (e.g. RM10 - RM30)"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp"
+                    app:boxStrokeColor="#4CAF50">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etPriceRange"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text"
+                        android:paddingTop="13dp"
+                        android:paddingBottom="13dp" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+
+                <!-- Assign Admin -->
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="Assign Administrator"
+                    android:textColor="#245C36"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/spinnerAdmins"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="8dp"
+                    android:backgroundTint="#4CAF50" />
+
+
+                <!-- ========================= -->
+                <!-- BUTTONS -->
+                <!-- ========================= -->
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <!-- Cancel -->
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCancel"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_weight="1"
+                        android:text="Cancel"
+                        android:textAllCaps="false"
+                        android:textColor="#54705A"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#F1F5F0"
+                        app:cornerRadius="15dp" />
+
+                    <!-- Create -->
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCreateRestaurant"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1.4"
+                        android:text="Create Restaurant"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#4CAF50"
+                        app:cornerRadius="15dp" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </androidx.cardview.widget.CardView>
+
+        <!-- Bottom spacing -->
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="24dp" />
 
     </LinearLayout>
 

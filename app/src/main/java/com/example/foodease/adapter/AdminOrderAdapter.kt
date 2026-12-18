@@ -18,6 +18,8 @@ class AdminOrderAdapter(
             orderId: Int,
             status: String
         )
+
+        fun onPaymentChange(orderId: Int)
     }
 
     class OrderViewHolder(
@@ -47,6 +49,9 @@ class AdminOrderAdapter(
 
         val btnDone: Button =
             itemView.findViewById(R.id.btnDone)
+
+        val btnMarkPaid: Button =
+            itemView.findViewById(R.id.btnMarkPaid)
     }
 
     override fun onCreateViewHolder(
@@ -71,20 +76,95 @@ class AdminOrderAdapter(
 
         val order = orders[position]
 
+        holder.btnMarkPaid.isEnabled =
+            order.paymentStatus == "UNPAID"
+
+        holder.btnMarkPaid.text =
+            if (order.paymentStatus == "UNPAID") {
+                "💰  Collect Payment"
+            } else {
+                "✓  Paid"
+            }
+
         holder.tvOrderId.text =
             "Order #${order.id}"
 
         holder.tvTable.text =
-            "Table: ${order.tableNumber}"
+            if (order.orderType == "DINE_IN") {
+                "🍽️ Dine In • Table ${order.tableNumber}"
+            } else {
+                "🥡 Take Away"
+            }
+
+        val paymentMethod =
+            order.paymentMethod ?: "Not specified"
+
+        val paymentStatus =
+            order.paymentStatus ?: "UNPAID"
 
         holder.tvPayment.text =
-            "Payment: ${order.paymentMethod ?: "Not specified"}"
+            "Payment: $paymentMethod • $paymentStatus"
+
+        if (paymentStatus == "UNPAID") {
+
+            holder.tvPayment.setTextColor(
+                android.graphics.Color.parseColor("#E65100")
+            )
+
+        } else {
+
+            holder.tvPayment.setTextColor(
+                android.graphics.Color.parseColor("#2E7D32")
+            )
+        }
 
         holder.tvTotal.text =
             "Total: RM %.2f".format(order.totalPrice)
 
-        holder.tvStatus.text =
-            order.status
+        holder.tvStatus.text = order.status
+
+        when (order.status) {
+
+            "PENDING" -> {
+                holder.tvStatus.setBackgroundColor(
+                    android.graphics.Color.parseColor("#FFF3E0")
+                )
+
+                holder.tvStatus.setTextColor(
+                    android.graphics.Color.parseColor("#E65100")
+                )
+            }
+
+            "PREPARING" -> {
+                holder.tvStatus.setBackgroundColor(
+                    android.graphics.Color.parseColor("#E3F2FD")
+                )
+
+                holder.tvStatus.setTextColor(
+                    android.graphics.Color.parseColor("#1565C0")
+                )
+            }
+
+            "DONE" -> {
+                holder.tvStatus.setBackgroundColor(
+                    android.graphics.Color.parseColor("#E8F5E9")
+                )
+
+                holder.tvStatus.setTextColor(
+                    android.graphics.Color.parseColor("#2E7D32")
+                )
+            }
+
+            else -> {
+                holder.tvStatus.setBackgroundColor(
+                    android.graphics.Color.LTGRAY
+                )
+
+                holder.tvStatus.setTextColor(
+                    android.graphics.Color.DKGRAY
+                )
+            }
+        }
 
         val itemsText = order.orderItems
             ?.joinToString("\n") { item ->
@@ -126,6 +206,16 @@ class AdminOrderAdapter(
                 listener.onStatusChange(
                     order.id,
                     "DONE"
+                )
+            }
+        }
+
+        holder.btnMarkPaid.setOnClickListener {
+
+            if (order.paymentStatus == "UNPAID") {
+
+                listener.onPaymentChange(
+                    order.id
                 )
             }
         }
