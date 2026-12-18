@@ -21,6 +21,7 @@ class AdminOrdersActivity : AppCompatActivity() {
     private var restaurantId: Int = -1
     private var orderType: String = "DINE_IN"
     private lateinit var swipeRefreshOrders: SwipeRefreshLayout
+    private lateinit var listState: ListStateView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,10 +33,6 @@ class AdminOrdersActivity : AppCompatActivity() {
 
         swipeRefreshOrders =
             findViewById(R.id.swipeRefreshOrders)
-
-        swipeRefreshOrders.setOnRefreshListener {
-            loadOrders()
-        }
 
         recyclerOrders.layoutManager =
             LinearLayoutManager(this)
@@ -67,7 +64,18 @@ class AdminOrdersActivity : AppCompatActivity() {
             return
         }
 
-        loadOrders()
+        listState = ListStateView(
+            activity = this,
+            list = recyclerOrders,
+            swipeRefresh = swipeRefreshOrders,
+            emptyIcon = if (orderType == "DINE_IN") "🍽️" else "🥡",
+            emptyTitle = "No orders right now",
+            emptyMessage = "New orders will appear here. Pull down to refresh.",
+            onRetry = { loadOrders() }
+        )
+
+        // Orders are loaded in onResume (runs right after onCreate),
+        // so they also refresh when returning to this screen.
     }
 
     override fun onResume() {
@@ -80,6 +88,8 @@ class AdminOrdersActivity : AppCompatActivity() {
 
     private fun loadOrders() {
 
+        listState.showLoading()
+
         ApiClient
             .getApi(this)
             .getRestaurantOrders(restaurantId)
@@ -89,31 +99,16 @@ class AdminOrdersActivity : AppCompatActivity() {
                     call: Call<List<OrderResponse>>,
                     response: Response<List<OrderResponse>>
                 ) {
-                    swipeRefreshOrders.isRefreshing = false
-
                     if (!response.isSuccessful) {
 
-                        Toast.makeText(
-                            this@AdminOrdersActivity,
-                            "Failed to load orders (${response.code()})",
-                            Toast.LENGTH_LONG
-                        ).show()
+                        listState.showError(
+                            ListStateView.httpErrorMessage(response.code())
+                        )
 
                         return
                     }
 
-                    val allOrders = response.body()
-
-                    if (allOrders == null) {
-
-                        Toast.makeText(
-                            this@AdminOrdersActivity,
-                            "No orders found",
-                            Toast.LENGTH_SHORT
-                        ).show()
-
-                        return
-                    }
+                    val allOrders = response.body() ?: emptyList()
 
                     // Show only the selected order type
                     val filteredOrders =
@@ -169,6 +164,10 @@ class AdminOrdersActivity : AppCompatActivity() {
                                 }
                             }
                         )
+
+                    listState.showContent(
+                        isEmpty = filteredOrders.isEmpty()
+                    )
                 }
 
                 override fun onFailure(
@@ -176,11 +175,9 @@ class AdminOrdersActivity : AppCompatActivity() {
                     t: Throwable
                 ) {
 
-                    Toast.makeText(
-                        this@AdminOrdersActivity,
-                        "Connection error: ${t.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    listState.showError(
+                        ListStateView.connectionErrorMessage(t)
+                    )
                 }
             })
     }

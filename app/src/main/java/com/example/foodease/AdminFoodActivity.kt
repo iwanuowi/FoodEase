@@ -41,6 +41,7 @@ class AdminFoodActivity : AppCompatActivity() {
 
     private lateinit var recyclerFoods: RecyclerView
     private lateinit var btnAddFood: Button
+    private lateinit var listState: ListStateView
 
 
 
@@ -79,6 +80,16 @@ class AdminFoodActivity : AppCompatActivity() {
 
         recyclerFoods.layoutManager =
             LinearLayoutManager(this)
+
+        listState = ListStateView(
+            activity = this,
+            list = recyclerFoods,
+            swipeRefresh = findViewById(R.id.swipeRefreshFoods),
+            emptyIcon = "🍲",
+            emptyTitle = "No dishes yet",
+            emptyMessage = "Tap \"Add Food\" to create your first menu item.",
+            onRetry = { loadFoods() }
+        )
 
         loadFoods()
 
@@ -128,6 +139,8 @@ class AdminFoodActivity : AppCompatActivity() {
 
     private fun loadFoods() {
 
+        listState.showLoading()
+
         ApiClient
             .getApi(this)
             .getFoodsByRestaurant(restaurantId)
@@ -140,11 +153,9 @@ class AdminFoodActivity : AppCompatActivity() {
 
                     if (!response.isSuccessful) {
 
-                        Toast.makeText(
-                            this@AdminFoodActivity,
-                            "Failed to load food (${response.code()})",
-                            Toast.LENGTH_LONG
-                        ).show()
+                        listState.showError(
+                            ListStateView.httpErrorMessage(response.code())
+                        )
 
                         return
                     }
@@ -172,6 +183,10 @@ class AdminFoodActivity : AppCompatActivity() {
                                 }
                             }
                         )
+
+                    listState.showContent(
+                        isEmpty = foods.isEmpty()
+                    )
                 }
 
                 override fun onFailure(
@@ -179,11 +194,9 @@ class AdminFoodActivity : AppCompatActivity() {
                     t: Throwable
                 ) {
 
-                    Toast.makeText(
-                        this@AdminFoodActivity,
-                        "Connection error: ${t.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    listState.showError(
+                        ListStateView.connectionErrorMessage(t)
+                    )
                 }
             })
     }

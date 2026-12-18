@@ -39,7 +39,11 @@ class SuperAdminActivity : AppCompatActivity() {
 
     private var admins: List<AdminResponse> = emptyList()
 
+    private lateinit var listState: ListStateView
+
     private fun loadRestaurants() {
+
+        listState.showLoading()
 
         ApiClient.getApi(this)
             .getRestaurants()
@@ -62,13 +66,15 @@ class SuperAdminActivity : AppCompatActivity() {
                                     restaurants
                                 )
 
+                            listState.showContent(
+                                isEmpty = restaurants.isEmpty()
+                            )
+
                         } else {
 
-                            Toast.makeText(
-                                this@SuperAdminActivity,
-                                "Failed to load restaurants: ${response.code()}",
-                                Toast.LENGTH_LONG
-                            ).show()
+                            listState.showError(
+                                ListStateView.httpErrorMessage(response.code())
+                            )
                         }
                     }
 
@@ -77,11 +83,9 @@ class SuperAdminActivity : AppCompatActivity() {
                         t: Throwable
                     ) {
 
-                        Toast.makeText(
-                            this@SuperAdminActivity,
-                            "Failed to load restaurants: ${t.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
+                        listState.showError(
+                            ListStateView.connectionErrorMessage(t)
+                        )
                     }
                 }
             )
@@ -142,6 +146,16 @@ class SuperAdminActivity : AppCompatActivity() {
 
         rvAdminRestaurants.adapter =
             adminRestaurantAdapter
+
+        listState = ListStateView(
+            activity = this,
+            list = rvAdminRestaurants,
+            swipeRefresh = findViewById(R.id.swipeRefreshRestaurants),
+            emptyIcon = "🏪",
+            emptyTitle = "No restaurants yet",
+            emptyMessage = "Restaurants you add will be listed here.",
+            onRetry = { loadRestaurants() }
+        )
 
         loadRestaurants()
 

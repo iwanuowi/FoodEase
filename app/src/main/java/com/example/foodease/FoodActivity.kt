@@ -48,6 +48,10 @@ class FoodActivity : AppCompatActivity() {
     private var allFoods = listOf<Food>()
     private var selectedCategory = "ALL"
 
+    // Loading / empty / error view over the food list
+    private lateinit var listState: ListStateView
+    private var foodsLoaded = false
+
     // ============================================================
     // ACTIVITY CREATED
     // ============================================================
@@ -180,6 +184,16 @@ class FoodActivity : AppCompatActivity() {
 
         recyclerFoods.adapter =
             foodAdapter
+
+        listState = ListStateView(
+            activity = this,
+            list = recyclerFoods,
+            swipeRefresh = findViewById(R.id.swipeRefreshFoods),
+            emptyIcon = "🍽️",
+            emptyTitle = "No dishes yet",
+            emptyMessage = "This restaurant hasn't added any food to its menu.",
+            onRetry = { getFoods() }
+        )
     }
 
     // ============================================================
@@ -521,6 +535,20 @@ class FoodActivity : AppCompatActivity() {
         foodAdapter.updateFoods(
             filteredFoods
         )
+
+        // Only once data has arrived, so switching category
+        // during the first load doesn't hide the spinner.
+        if (foodsLoaded) {
+            if (allFoods.isNotEmpty() && filteredFoods.isEmpty()) {
+                listState.showContent(
+                    isEmpty = true,
+                    emptyTitleOverride = "Nothing in this category",
+                    emptyMessageOverride = "Try another category or tap All."
+                )
+            } else {
+                listState.showContent(isEmpty = filteredFoods.isEmpty())
+            }
+        }
 
         updateCategoryButtons(
             category
@@ -960,6 +988,8 @@ class FoodActivity : AppCompatActivity() {
 
     private fun getFoods() {
 
+        listState.showLoading()
+
         Log.d(
             "FoodEase",
             "Loading foods for restaurant: $restaurantId"
@@ -998,6 +1028,8 @@ class FoodActivity : AppCompatActivity() {
                             allFoods =
                                 foods
 
+                            foodsLoaded = true
+
                             // Display selected category
                             filterFoods(
                                 selectedCategory
@@ -1010,11 +1042,9 @@ class FoodActivity : AppCompatActivity() {
                                 "Food request failed: ${response.code()}"
                             )
 
-                            Toast.makeText(
-                                this@FoodActivity,
-                                "Failed to load food (${response.code()})",
-                                Toast.LENGTH_LONG
-                            ).show()
+                            listState.showError(
+                                ListStateView.httpErrorMessage(response.code())
+                            )
                         }
                     }
 
@@ -1029,11 +1059,9 @@ class FoodActivity : AppCompatActivity() {
                             t
                         )
 
-                        Toast.makeText(
-                            this@FoodActivity,
-                            "Connection error: ${t.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
+                        listState.showError(
+                            ListStateView.connectionErrorMessage(t)
+                        )
                     }
                 }
             )

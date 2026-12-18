@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared loading / empty / error view for list screens.
+     Include it on top of a RecyclerView and drive it with ListStateView. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/listStateRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="32dp"
+    android:clickable="false"
+    android:visibility="gone">
+
+    <ProgressBar
+        android:id="@+id/listStateProgress"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:indeterminateTint="#2E7D32"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/listStateIcon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="48sp"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/listStateTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:textColor="#222222"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/listStateMessage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:textColor="#777777"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/listStateRetry"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:backgroundTint="#2E7D32"
+        android:paddingStart="28dp"
+        android:paddingEnd="28dp"
+        android:text="Try again"
+        android:textAllCaps="false"
+        android:textColor="@android:color/white"
+        android:visibility="gone" />
+
+</LinearLayout>

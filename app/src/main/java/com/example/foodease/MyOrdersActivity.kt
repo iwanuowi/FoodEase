@@ -2,7 +2,6 @@ package com.example.foodease
 
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -19,6 +18,7 @@ class MyOrdersActivity : AppCompatActivity() {
 
     private lateinit var recyclerOrders: RecyclerView
     private lateinit var orderAdapter: OrderAdapter
+    private lateinit var listState: ListStateView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,6 +80,16 @@ class MyOrdersActivity : AppCompatActivity() {
         recyclerOrders.adapter =
             orderAdapter
 
+        listState = ListStateView(
+            activity = this,
+            list = recyclerOrders,
+            swipeRefresh = findViewById(R.id.swipeRefreshOrders),
+            emptyIcon = "🧾",
+            emptyTitle = "No orders yet",
+            emptyMessage = "Orders you place will show up here.",
+            onRetry = { getMyOrders() }
+        )
+
         // =====================================================
         // LOAD ORDERS
         // =====================================================
@@ -92,6 +102,8 @@ class MyOrdersActivity : AppCompatActivity() {
     // =========================================================
 
     private fun getMyOrders() {
+
+        listState.showLoading()
 
         ApiClient.getApi(this)
             .getMyOrders()
@@ -118,13 +130,15 @@ class MyOrdersActivity : AppCompatActivity() {
                                 orders
                             )
 
+                            listState.showContent(
+                                isEmpty = orders.isEmpty()
+                            )
+
                         } else {
 
-                            Toast.makeText(
-                                this@MyOrdersActivity,
-                                "Failed to load orders: ${response.code()}",
-                                Toast.LENGTH_LONG
-                            ).show()
+                            listState.showError(
+                                ListStateView.httpErrorMessage(response.code())
+                            )
                         }
                     }
 
@@ -133,11 +147,9 @@ class MyOrdersActivity : AppCompatActivity() {
                         t: Throwable
                     ) {
 
-                        Toast.makeText(
-                            this@MyOrdersActivity,
-                            "Network error: ${t.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
+                        listState.showError(
+                            ListStateView.connectionErrorMessage(t)
+                        )
                     }
                 }
             )
