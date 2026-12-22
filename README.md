@@ -2,14 +2,11 @@
 
 An Android food ordering app that uses location services to show nearby restaurants. Users can browse menus, manage a cart and place orders, while restaurant admins manage their food and orders.
 
-<!-- SCREENSHOTS: upload images to the repo (e.g. a "screenshots" folder) and replace the lines below -->
-<!--
 <p align="center">
-  <img src="screenshots/home.png" width="230" alt="Home screen" />
-  <img src="screenshots/menu.png" width="230" alt="Restaurant menu" />
-  <img src="screenshots/cart.png" width="230" alt="Cart" />
+  <img src="screenshots/splash.png" width="230" alt="FoodEase splash screen" />
+  <img src="screenshots/login.png" width="230" alt="Login screen" />
+  <img src="screenshots/register.png" width="230" alt="Create account screen" />
 </p>
--->
 
 ## ✨ Features
 
